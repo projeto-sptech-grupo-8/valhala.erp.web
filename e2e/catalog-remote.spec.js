@@ -228,6 +228,48 @@ test('criação rápida de categoria preserva os dados do produto e seleciona o 
   expect(calls.some(c => c.path === '/produtos' && c.method === 'POST')).toBe(false)
 })
 
+test('catálogo altera o status por PATCH e mostra os bloqueios do servidor', async ({ page }) => {
+  await setup(page)
+  let product = { ...strawberry, quantidadeEstoque: 0 }
+  const updates = []
+  await page.route('http://localhost:8080/produtos?*', route =>
+    route.fulfill({ headers: feedbackHeaders, json: envelope([product]) }))
+  await page.route('http://localhost:8080/produtos/' + product.id, route => {
+    if (route.request().method() === 'OPTIONS') return route.fallback()
+    expect(route.request().method()).toBe('PATCH')
+    const patch = route.request().postDataJSON()
+    updates.push(patch)
+    if (updates.length === 1) {
+      return route.fulfill({ status: 409, headers: feedbackHeaders, json: {
+        message: 'Produto não pode ser inativado porque possui movimentações de estoque registradas',
+      } })
+    }
+    product = { ...product, ...patch }
+    return route.fulfill({ headers: feedbackHeaders, json: product })
+  })
+
+  await page.goto('/#/produtos')
+  const row = page.getByRole('row').filter({ has: page.getByRole('button', { name: 'Morango', exact: true }) })
+  const actions = row.getByRole('button', { name: 'Ações de Morango', exact: true })
+  const dialog = page.getByRole('dialog')
+  await actions.click()
+  await page.getByRole('menuitem', { name: 'Inativar', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Inativar', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toContainText('possui movimentações de estoque registradas')
+  await expect(row.getByText('Ativo', { exact: true })).toBeVisible()
+
+  await dialog.getByRole('button', { name: 'Inativar', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(row.getByText('Inativo', { exact: true })).toBeVisible()
+
+  await actions.click()
+  await page.getByRole('menuitem', { name: 'Ativar', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Ativar', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(row.getByText('Ativo', { exact: true })).toBeVisible()
+  expect(updates).toEqual([{ ativo: false }, { ativo: false }, { ativo: true }])
+})
+
 test('permissões e tela pequena não oferecem ações de gravação', async ({ page }) => {
   await setup(page, { readOnly: true })
   await page.setViewportSize({ width: 390, height: 844 })
@@ -235,6 +277,9 @@ test('permissões e tela pequena não oferecem ações de gravação', async ({ 
   await expect(page.getByRole('button', { name: 'Morango', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Novo produto' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Editar Morango' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ações de Morango' }).click()
+  await expect(page.getByRole('menuitem', { name: /^(Ativar|Inativar)$/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.screenshot({ path: 'test-results/catalog-mobile.png', fullPage: true })
 })
@@ -1097,6 +1142,17 @@ test('configurações ficam no menu lateral e conta contém apenas aparência', 
   await expect(appearance.getByRole('link')).toHaveCount(0)
   await expect(appearance.getByRole('radio').first()).toBeVisible()
   await page.keyboard.press('Escape')
+  const sidebar = page.getByRole('complementary', { name: 'Menu lateral' })
+  const zoomHelp = sidebar.locator('footer').getByRole('button', { name: 'Atalhos de zoom da tela' })
+  await zoomHelp.hover()
+  const zoomTip = page.getByRole('tooltip')
+  await expect(zoomTip).toContainText('Ctrl + + Aumentar')
+  await expect(zoomTip).toContainText('Ctrl + − Diminuir')
+  await expect(zoomTip).toContainText('Ctrl + 0 Restaurar')
+  await zoomHelp.click()
+  await page.keyboard.press('Escape')
+  await expect(zoomTip).toBeHidden()
+  await expect(appearance).toBeHidden()
   await page.goto('/#/seguranca')
   await expect(page).toHaveURL(/#\/geral\?aba=seguranca$/)
   await expect(page.getByRole('heading', { name: 'Alterar senha', exact: true })).toBeVisible()
@@ -1115,6 +1171,10 @@ test('configurações preservam acesso restrito e exibem o tema sem corte no cel
   await expect(theme).toBeVisible()
   expect(await appearance.evaluate(card => card.scrollWidth <= card.clientWidth)).toBe(true)
   await expect(page.getByRole('heading', { name: 'Regras do caixa', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Abrir menu', exact: true }).click()
+  const menu = page.getByRole('dialog', { name: 'Menu lateral' })
+  await menu.getByRole('button', { name: 'Atalhos de zoom da tela' }).click()
+  await expect(page.getByRole('tooltip')).toContainText('Ctrl + 0 Restaurar')
 })
 
 test('catálogo destaca saldo zerado e explica as cores na ajuda', async ({ page }) => {
@@ -1138,6 +1198,29 @@ test('catálogo destaca saldo zerado e explica as cores na ajuda', async ({ page
   await help.focus()
   await expect(page.getByRole('tooltip')).toContainText('Zerado · linha vermelha')
   await expect(page.getByRole('tooltip')).toContainText('Clique em Por receita ou Na receita')
+})
+
+test('subabas de relatórios ficam em uma linha e exibem a aba ativa no celular', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 1120, height: 800 })
+  await page.goto('/#/relatorios?aba=perdas&dias=90')
+  const nav = page.getByRole('navigation', { name: 'Tipos de relatório' })
+  const active = nav.getByRole('link', { name: 'Perdas', exact: true })
+  await expect(nav.getByRole('link')).toHaveCount(6)
+  await expect(active).toHaveAttribute('aria-current', 'page')
+  const rows = () => nav.getByRole('link').evaluateAll(links =>
+    new Set(links.map(link => Math.round(link.getBoundingClientRect().top))).size)
+  expect(await rows()).toBe(1)
+  expect(await nav.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.reload()
+  await expect(active).toBeVisible()
+  expect(await rows()).toBe(1)
+  await expect.poll(() => active.evaluate(link =>
+    link.getBoundingClientRect().right <= link.parentElement.getBoundingClientRect().right + 1)).toBe(true)
+  await nav.getByRole('link', { name: 'Curva ABC', exact: true }).click()
+  await expect(page).toHaveURL(/aba=abc&dias=90/)
 })
 
 test('ajuda financeira acompanha a seção aberta', async ({ page }) => {

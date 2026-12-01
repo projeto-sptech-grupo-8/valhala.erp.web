@@ -1,9 +1,73 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { LogOut, PanelLeftClose, PanelLeftOpen, X, ChevronRight, ChevronDown } from 'lucide-react'
 import Brand from '@/shared/ui/brand/Brand.jsx'
 import { pages, visibleDomains, accountDomain } from '@/entities/access'
 import { ThemeSwitch } from '@/features/preferences'
 import s from '@/shared/styles/panel.module.css'
+
+function ZoomHelp() {
+  const id = useId()
+  const button = useRef(null)
+  const [position, setPosition] = useState(null)
+  const modifier = /Mac/i.test(navigator.platform) ? '⌘' : 'Ctrl'
+
+  function show() {
+    const rect = button.current.getBoundingClientRect()
+    setPosition({
+      left: Math.max(8, Math.min(rect.right - 180, window.innerWidth - 188)),
+      bottom: window.innerHeight - rect.top,
+    })
+  }
+
+  useEffect(() => {
+    const hide = () => setPosition(null)
+    window.addEventListener('resize', hide)
+    return () => window.removeEventListener('resize', hide)
+  }, [])
+
+  return (
+    <span className={s.zoomHelpAnchor} onPointerEnter={event => {
+      if (event.pointerType === 'mouse') show()
+    }} onPointerLeave={event => {
+      if (event.pointerType === 'mouse' && !button.current?.matches(':focus-visible')) setPosition(null)
+    }}>
+      <button ref={button} type="button" className={s.zoomHelp}
+        aria-label="Atalhos de zoom da tela" aria-describedby={id}
+        onFocus={event => { if (event.currentTarget.matches(':focus-visible')) show() }}
+        onBlur={() => setPosition(null)}
+        onClick={show}
+        onKeyDown={event => {
+          if (event.key === 'Escape' && position) {
+            event.stopPropagation()
+            setPosition(null)
+          }
+        }}>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="var(--navigation-text)"
+          strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3.3 6.6a10.2 10.2 0 0 1 17.4 0M1.9 11.4a10.2 10.2 0 0 0 2.8 7.7m17.4-7.7a10.2 10.2 0 0 1-2.8 7.7M8.7 21.7a10.2 10.2 0 0 0 6.6 0" />
+          <path d="M2.5 9.2Q12 15.1 21.5 9.2M12 12.1l-5.3 8.1M12 12.1l5.3 8.1" />
+          <g fill="var(--gold2)">
+            <circle cx="12" cy="7.1" r="2.6" />
+            <circle cx="2.4" cy="9.1" r="1.2" />
+            <circle cx="21.6" cy="9.1" r="1.2" />
+            <circle cx="6.7" cy="20.5" r="1.2" />
+            <circle cx="17.3" cy="20.5" r="1.2" />
+          </g>
+        </svg>
+      </button>
+      {createPortal(
+        <span id={id} role="tooltip" className={s.zoomTooltip} style={position || undefined} hidden={!position}>
+          <strong>Zoom da tela</strong>
+          <span><kbd>{modifier} + +</kbd> Aumentar</span>
+          <span><kbd>{modifier} + −</kbd> Diminuir</span>
+          <span><kbd>{modifier} + 0</kbd> Restaurar</span>
+        </span>,
+        document.body,
+      )}
+    </span>
+  )
+}
 
 function initials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -270,6 +334,7 @@ export function Sidebar({ page, navigate, exit, user, role, can, collapsed, onTo
               <span className={s.navLabel}><b>{user?.name || 'Usuário'}</b><small>{role}</small></span>
             </>
           )}
+          <ZoomHelp />
           <button onClick={exit} aria-label="Sair" className={s.logoutBtn}>
             <LogOut size={14} strokeWidth={1.8} aria-hidden="true" />
           </button>

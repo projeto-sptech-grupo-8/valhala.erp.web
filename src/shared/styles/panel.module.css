@@ -2494,6 +2494,43 @@ aside nav { overflow-x: hidden; }
   font-size: 12px;
   color: var(--faint);
 }
+.zoomHelpAnchor { display: inline-flex; flex: none; }
+.zoomHelp {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--gold2);
+}
+.zoomHelp:focus-visible { outline: 2px solid var(--gold2); outline-offset: 1px; }
+.zoomTooltip {
+  position: fixed;
+  z-index: 281;
+  box-sizing: border-box;
+  width: 180px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 8px 22px rgb(var(--shadow) / .28);
+  color: var(--text);
+  font-size: 12px;
+}
+.zoomTooltip > strong { display: block; margin-bottom: 6px; }
+.zoomTooltip > span { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+.zoomTooltip kbd {
+  min-width: 54px;
+  padding: 1px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-align: center;
+  font-family: inherit;
+  white-space: nowrap;
+}
 .subTheme { padding: 4px 10px 6px; }
 .subTheme .subGroupLabel { margin-left: 0; }
 
