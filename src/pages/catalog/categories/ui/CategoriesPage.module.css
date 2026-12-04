@@ -3,8 +3,8 @@
 .rowActions > button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 6px 8px; font-size: 11px; }
 .rowActions > button svg { flex-shrink: 0; }
 @media (max-width: 1100px) { .rowActions > button { width: 34px; padding: 6px; } .rowActions > button > span { display: none; } }
-.dangerSolid { background: #a9483a; border-color: #a9483a; color: #fff; font-weight: 700; }
-.dangerSolid:hover:not(:disabled) { background: #c0503f; border-color: #c0503f; color: #fff; }
+.dangerSolid { background: var(--palette-danger-fill, #a9483a); border-color: var(--palette-danger-fill, #a9483a); color: #fff; font-weight: 700; }
+.dangerSolid:hover:not(:disabled) { background: var(--palette-danger-hover, #c0503f); border-color: var(--palette-danger-hover, #c0503f); color: #fff; }
 .modalForm { display: grid; gap: 20px; min-width: 0; }
 .modalForm label { display: grid; gap: 8px; min-width: 0; color: var(--dim); font-size: 12px; }
 .modalForm input, .modalForm select, .modalForm textarea { width: 100%; min-width: 0; box-sizing: border-box; }

@@ -17,9 +17,9 @@
 .formName { display:flex; align-items:center; gap:7px; font-size:12px; white-space:nowrap; }
 .formName svg { color:var(--gold2); flex-shrink:0; }
 .badge { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; font-size:10px; line-height:1.5; color:var(--dim); white-space:nowrap; }
-.badge[data-tone=store] { color:#76d2bd; background:color-mix(in srgb,#36b59b 9%,var(--card)); border-color:color-mix(in srgb,#36b59b 30%,var(--line)); }
-.badge[data-tone=client] { color:#edb276; background:color-mix(in srgb,#d38c47 9%,var(--card)); border-color:color-mix(in srgb,#d38c47 30%,var(--line)); }
-.badge[data-tone=active] { color:#86c49a; background:color-mix(in srgb,#4d9d6b 9%,var(--card)); border-color:color-mix(in srgb,#4d9d6b 30%,var(--line)); }
+.badge[data-tone=store] { color:var(--color-info, #76d2bd); background:color-mix(in srgb,var(--color-info, #36b59b) 9%,var(--card)); border-color:color-mix(in srgb,var(--color-info, #36b59b) 30%,var(--line)); }
+.badge[data-tone=client] { color:var(--palette-warning, #edb276); background:color-mix(in srgb,var(--palette-warning, #d38c47) 9%,var(--card)); border-color:color-mix(in srgb,var(--palette-warning, #d38c47) 30%,var(--line)); }
+.badge[data-tone=active] { color:var(--palette-success, #86c49a); background:color-mix(in srgb,var(--palette-success, #4d9d6b) 9%,var(--card)); border-color:color-mix(in srgb,var(--palette-success, #4d9d6b) 30%,var(--line)); }
 .transfer { display:grid; justify-items:start; gap:6px; min-width:135px; }
 .transfer small { color:var(--dim); font-size:10px; }
 .edit { font-size:11px; white-space:nowrap; }

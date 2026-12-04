@@ -14,7 +14,7 @@ export function PageHeader({ page, navigate, extra, onBack, help, onActionsMount
   const meta = pages[page]
   if (!meta) return null
   const TitleIcon = page === 'dashboard' ? meta.icon : page === 'sessoescaixa' ? CalendarClock : ['caixa', 'pedidos', 'auditoria', 'ajustescaixa', 'notafiscal', 'financeiro', 'relatorios'].includes(page) ? meta.icon : page === 'novoperfil' ? KeyRound : page === 'novousuario' ? UserPlus : page === 'novo' && extra === 'Novo produto padrão' ? Package : page === 'novo' && extra === 'Novo drink' ? Wine : ['Catálogo', 'Estoque', 'Controle de acesso', 'Sistema'].includes(meta.section) && !meta.parent ? meta.icon : null
-  const helpText = help || (page === 'reposicao' ? 'Os indicadores resumem os produtos ativos. Saúde do estoque considera os produtos com mínimo definido. A tabela mostra produtos zerados ou abaixo do mínimo e a quantidade necessária para repor. A linha vermelha indica saldo zerado.' : null)
+  const helpText = help || (page === 'reposicao' ? 'Os indicadores resumem os produtos ativos. Saúde do estoque considera os produtos com mínimo definido. A tabela mostra produtos zerados ou abaixo do mínimo e a quantidade necessária para repor. A linha destacada com o status Zerado indica falta de saldo.' : null)
   const title = extra || meta.title
   const backTarget = meta.parent || (meta.section === 'Catálogo' && page !== 'produtos' ? 'produtos' : meta.section === 'Estoque' && page !== 'movimentacoes' ? 'movimentacoes' : 'dashboard')
   const headerLayout = page === 'dashboard' ? ui.dashboardHeader : (page === 'relatorios' || action) ? ui.inlineActionsHeader : ''

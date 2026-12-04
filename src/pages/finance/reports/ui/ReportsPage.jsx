@@ -781,10 +781,19 @@ export function Relatorios({ navigate, pageParams, headerActionsElement }) {
     const tabs = tabsRef.current
     const current = tabs?.querySelector('[aria-current="page"]')
     if (!current) return
-    const viewport = tabs.getBoundingClientRect()
-    const link = current.getBoundingClientRect()
-    if (link.left < viewport.left) tabs.scrollLeft += link.left - viewport.left
-    if (link.right > viewport.right) tabs.scrollLeft += link.right - viewport.right
+    function revealCurrent() {
+      const left = tabs.getBoundingClientRect().left + tabs.clientLeft
+      const right = left + tabs.clientWidth
+      const link = current.getBoundingClientRect()
+      if (link.left < left) tabs.scrollLeft += Math.floor(link.left - left)
+      else if (link.right > right) tabs.scrollLeft += Math.ceil(link.right - right)
+    }
+
+    revealCurrent()
+    const observer = new ResizeObserver(revealCurrent)
+    observer.observe(tabs)
+    Array.from(tabs.children).forEach(link => observer.observe(link))
+    return () => observer.disconnect()
   }, [aba.id])
   const periodo = PERIODOS.find(opcao => opcao.id === Number(pageParams?.dias)) ?? PERIODOS[1]
   const dias = periodo.id

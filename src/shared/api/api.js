@@ -4,18 +4,25 @@ const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
 /* ─── CSRF: o backend exige X-XSRF-TOKEN em POST/PUT/PATCH/DELETE (exceto /auth/login) ─── */
 const MUTATIONS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+const CSRF_REJECTION = 'Token CSRF ausente ou inválido'
 let csrfToken = null
+let pendingCsrf = null
 
 const readCsrfCookie = () => document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)?.[1] ?? null
 
 // cookie (mesmo host do front) ou GET /auth/csrf (API em outro domínio)
-async function csrfHeader({ cookieOnly = false } = {}) {
-  const fromCookie = readCsrfCookie()
-  if (fromCookie) return { 'X-XSRF-TOKEN': decodeURIComponent(fromCookie) }
-  if (cookieOnly) return {}
-  if (!csrfToken) {
-    const res = await fetch(BASE + '/auth/csrf', { credentials: 'include' }).catch(() => null)
-    const body = res?.ok ? await res.json().catch(() => null) : null
+async function csrfHeader({ cookieOnly = false, force = false } = {}) {
+  if (!force) {
+    const fromCookie = readCsrfCookie()
+    if (fromCookie) return { 'X-XSRF-TOKEN': decodeURIComponent(fromCookie) }
+    if (cookieOnly) return {}
+  }
+  if (force || !csrfToken) {
+    pendingCsrf ??= fetch(BASE + '/auth/csrf', { credentials: 'include', cache: 'no-store' })
+      .then(res => res.ok ? res.json() : null)
+      .catch(() => null)
+      .finally(() => { pendingCsrf = null })
+    const body = await pendingCsrf
     csrfToken = body?.token ?? body?.tokenCsrf ?? null
   }
   return csrfToken ? { 'X-XSRF-TOKEN': csrfToken } : {}
@@ -31,9 +38,10 @@ function refreshSession() {
   return refreshing
 }
 
-async function request(path, options = {}, isRetry = false) {
+async function request(path, options = {}, { refreshedSession = false, renewedCsrf = false, csrfOverride } = {}) {
   const method = (options.method ?? 'GET').toUpperCase()
-  const csrf = MUTATIONS.has(method) && path !== '/auth/login' ? await csrfHeader() : {}
+  const needsCsrf = MUTATIONS.has(method) && path !== '/auth/login'
+  const csrf = needsCsrf ? csrfOverride ?? await csrfHeader() : {}
   let res
   try {
     res = await fetch(BASE + path, {
@@ -50,13 +58,18 @@ async function request(path, options = {}, isRetry = false) {
   }
   if (path === '/auth/login' || path === '/auth/logout') csrfToken = null
 
-  if (res.status === 401 && !isRetry && !path.startsWith('/auth')) {
-    if (await refreshSession()) return request(path, options, true)
+  if (res.status === 401 && !refreshedSession && !path.startsWith('/auth')) {
+    if (await refreshSession()) return request(path, options, { refreshedSession: true, renewedCsrf })
     throw Object.assign(new Error('Sessão expirada'), { status: 401 })
   }
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
+    // O filtro CSRF rejeita antes de executar a operação. Só esse 403 pode ser reenviado.
+    if (needsCsrf && !renewedCsrf && res.status === 403 && body.message === CSRF_REJECTION && !options.signal?.aborted) {
+      const fresh = await csrfHeader({ force: true })
+      if (fresh['X-XSRF-TOKEN']) return request(path, options, { refreshedSession, renewedCsrf: true, csrfOverride: fresh })
+    }
     const fallback = res.status === 403 ? 'Você não tem permissão para esta ação.' : 'Erro inesperado'
     throw Object.assign(new Error(body.message ?? fallback), {
       status: res.status,
@@ -388,7 +401,7 @@ const realApi = {
   },
 
   usuarios: {
-    meusAcessos: (signal) => request('/usuario/me/acessos', { signal }),
+    meusAcessos: (pagina, signal) => request(`/usuario/me/acessos/paginados?pagina=${pagina}`, { signal }),
     listar:    (signal) => catalogRead('/usuario', signal).then(r => list(r).map(toUsuario)),
     obter:     (id) => request(`/usuario/${id}`).then(toUsuario),
     criar:     async (data) => request('/usuario', send('POST', await comNomePerfil(data))).then(toUsuario).catch(camposDoUsuario),

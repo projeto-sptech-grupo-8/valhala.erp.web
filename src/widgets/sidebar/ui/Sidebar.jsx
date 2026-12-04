@@ -249,7 +249,7 @@ export function Sidebar({ page, navigate, exit, user, role, can, collapsed, onTo
               const items = itemsOf(d)
               const single = items.length === 1
               const isActive = activeDomain === d.id
-              const cls = [s.domainBtn, isActive && s.domainOn, flyout?.id === d.id && s.domainOpen].filter(Boolean).join(' ')
+              const cls = [s.domainBtn, d.id === 'conta' && s.appearanceNav, isActive && s.domainOn, flyout?.id === d.id && s.domainOpen].filter(Boolean).join(' ')
 
               // link direto: domínio de uma subopção (exceto na faixa recolhida, onde a caixa mostra o nome)
               if (single && !rail) {

@@ -41,10 +41,10 @@
 .productKind { display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px; border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); border-radius: 6px; color: var(--gold2); background: var(--active-bg); font-size: 11px; }
 .kindTags { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; }
 .productKind[data-kind="drink"] { --kind-color: var(--gold2); }
-.productKind[data-kind="standard"] { --kind-color: #3b82f6; }
+.productKind[data-kind="standard"] { --kind-color: var(--color-info, #3b82f6); }
 .packSale { display: inline-flex; align-items: center; gap: 4px; color: var(--dim); font-size: 10px; white-space: nowrap; }
-.packSale svg { flex-shrink: 0; color: #a855f7; }
-.packSale[data-sale="dose"] svg { color: #14b8a6; }
+.packSale svg { flex-shrink: 0; color: var(--color-alt, #a855f7); }
+.packSale[data-sale="dose"] svg { color: var(--color-extra, #14b8a6); }
 .saleIcons { display: inline-flex; align-items: center; gap: 8px; }
 .saleIcons .packSale { display: inline-flex; align-items: center; min-height: 20px; border: 0; background: transparent; cursor: help; }
 .saleIcons .packSale:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }

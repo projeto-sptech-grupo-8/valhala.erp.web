@@ -4,10 +4,10 @@ import { AUDIT_EVENTS } from '@/entities/sales/model/auditPresentation.js'
 import ui from './PageHeader.module.css'
 
 const colors=[
- ['teal','Verde-água','#76d2bd'],['purple','Roxo','#c5a4ee'],
- ['orange','Laranja','#edb276'],['pending','Amarelo','var(--gold2)'],
- ['success','Verde','#86c49a'],['danger','Vermelho','#ef8990'],
- ['info','Azul','#86b6e1'],
+ ['teal','var(--color-extra, #76d2bd)'],['purple','var(--color-alt, #c5a4ee)'],
+ ['orange','var(--palette-warning, #edb276)'],['pending','var(--gold2)'],
+ ['success','var(--palette-success, #86c49a)'],['danger','var(--palette-danger, #ef8990)'],
+ ['info','var(--color-info, #86b6e1)'],
 ]
 
 export function AuditColorLegend() {
@@ -17,7 +17,7 @@ export function AuditColorLegend() {
   <span id={id} role="tooltip" className={ui.helpText+' '+ui.auditLegend}>
    <strong className={ui.legendTitle}>Cores dos eventos</strong>
    <span className={ui.legendIntro}>As cores identificam o tipo de ação. Confira as tags de cada grupo:</span>
-   {colors.map(([tone,label,color])=><span className={ui.legendRow} key={tone}><span className={ui.legendDot} style={{background:color}} aria-hidden="true"/><span><strong style={{color}}>{label}</strong><span>{AUDIT_EVENTS.filter(event=>event[3]===tone).map(event=>event[1]).join(' · ')}</span></span></span>)}
+   {colors.map(([tone,color])=><span className={ui.legendRow} key={tone}><span className={ui.legendDot} style={{background:color}} aria-hidden="true"/><span><span>{AUDIT_EVENTS.filter(event=>event[3]===tone).map(event=>event[1]).join(' · ')}</span></span></span>)}
    <span className={ui.legendRow}><span className={ui.legendDot} style={{background:'var(--dim)'}} aria-hidden="true"/><span><strong>Neutro</strong><span>Outros eventos ainda sem uma cor específica.</span></span></span>
    <span className={ui.legendFooter}>A cor descreve o evento. Não indica, por si só, entrada ou saída de dinheiro.</span>
   </span>

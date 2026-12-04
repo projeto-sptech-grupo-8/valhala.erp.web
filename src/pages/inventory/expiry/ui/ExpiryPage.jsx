@@ -40,7 +40,7 @@ export function Validades({ setHeaderHelp }) {
   const expired = rows.filter(l => l.situacao === 'VENCIDO' && Number(l.quantidadeAtual) > 0)
   const available = !summary.loading && !summary.error && summary.data
   const data = available ? summary.data : null
-  const headerHelp = 'Indicadores globais de produtos ativos e lotes com saldo' + (data ? ' · referência ' + lotDate(data.referencia) + ' · ' + data.semValidade + ' lote(s) sem validade' : '') + '. A linha vermelha indica lote vencido. O filtro de saldo permite incluir lotes zerados. Nas saídas, o sistema usa primeiro os lotes de validade mais próxima. Lotes vencidos ficam bloqueados para venda e consumo.'
+  const headerHelp = 'Indicadores globais de produtos ativos e lotes com saldo' + (data ? ' · referência ' + lotDate(data.referencia) + ' · ' + data.semValidade + ' lote(s) sem validade' : '') + '. A linha destacada com o status Vencido sinaliza lotes fora da validade. O filtro de saldo permite incluir lotes zerados. Nas saídas, o sistema usa primeiro os lotes de validade mais próxima. Lotes vencidos ficam bloqueados para venda e consumo.'
   useEffect(() => {
     setHeaderHelp?.(headerHelp)
     return () => setHeaderHelp?.(null)

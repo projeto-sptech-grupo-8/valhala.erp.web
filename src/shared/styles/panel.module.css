@@ -2339,6 +2339,7 @@ aside nav { overflow-x: hidden; }
 }
 .app > aside nav .domainBtn:hover { color: var(--dim); background: none; }
 .domainBtn > svg:first-child { flex: none; width: 17px; height: 17px; color: var(--faint); }
+.domainBtn.appearanceNav > svg:first-child { color: inherit; }
 .domainBtn .navLabel { flex: 1; }
 .domainChevron { flex: none; color: var(--faint); transition: transform .15s ease; }
 .chevronOpen { transform: rotate(180deg); }

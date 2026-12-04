@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import { ArrowDownToLine, ArrowUpFromLine, Activity, CalendarDays, ChevronDown } from 'lucide-react'
 import { fmtNum } from '@/shared/lib/format.js'
@@ -14,6 +15,7 @@ function MovementTooltip({ active, payload }) {
   return <div className={s.chartTip}><strong>{fullMonth(row.mes)}</strong><small>Quantidade de lançamentos</small>{[['entradas', 'Entradas'], ['saidas', 'Saídas']].map(([key, label]) => <div className={s.tooltipValue} key={key} data-direction={key}><span><i />{label}</span><b>{dashboardNumber(row[key]) == null ? 'Não informado' : fmtNum(row[key])}</b></div>)}</div>
 }
 export function MovementChart({ serie }) {
+  const outgoingPatternId = useId()
   const sum = key => serie.every(row => dashboardNumber(row[key]) != null) ? serie.reduce((total, row) => total + Number(row[key]), 0) : null
   const incoming = sum('entradas'), outgoing = sum('saidas')
   const total = incoming != null && outgoing != null ? incoming + outgoing : null
@@ -34,12 +36,18 @@ export function MovementChart({ serie }) {
     {total !== 0 && <div className={s.chartScroll} tabIndex={0} role="region" aria-label="Gráfico mensal de entradas e saídas. Role horizontalmente para consultar períodos longos.">
       <div className={s.chartCanvas} style={{ minWidth: Math.max(280, serie.length * 58) }}>
         <ResponsiveContainer width="100%" height={230}><BarChart data={serie} accessibilityLayer barGap={5} barCategoryGap="25%" margin={{ top: 14, right: 14, left: 0, bottom: 8 }}>
+          <defs>
+            <pattern id={outgoingPatternId} width="6" height="6" patternUnits="userSpaceOnUse">
+              <rect width="6" height="6" fill="var(--movement-out)" />
+              <path d="M-1 1L1 -1 M0 6L6 0 M5 7L7 5" stroke="var(--movement-hatch, transparent)" />
+            </pattern>
+          </defs>
           <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="3 5" />
           <XAxis dataKey="m" tick={{ fill: 'var(--dim)', fontSize: 11 }} interval={0} tickMargin={12} axisLine={false} tickLine={false} />
           <YAxis width={42} tick={{ fill: 'var(--dim)', fontSize: 11 }} allowDecimals={false} tickMargin={8} axisLine={false} tickLine={false} />
           <Tooltip content={<MovementTooltip />} filterNull={false} cursor={{ fill: 'var(--active-bg)', radius: 6 }} />
           <Bar dataKey="entradas" name="Entradas" fill="var(--movement-in)" radius={[5, 5, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-          <Bar dataKey="saidas" name="Saídas" fill="var(--movement-out)" radius={[5, 5, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+          <Bar dataKey="saidas" name="Saídas" fill={`url(#${outgoingPatternId})`} radius={[5, 5, 0, 0]} maxBarSize={28} isAnimationActive={false} />
         </BarChart></ResponsiveContainer>
       </div>
     </div>}

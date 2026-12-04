@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Package, Tag, ArrowLeftRight, ShoppingCart,
   CreditCard, Receipt, TrendingUp,
-  Users, Shield, Bell, Settings, KeyRound, CalendarClock, FileUp, ShieldCheck, BarChart3,
+  Users, Shield, Bell, Settings, Palette, KeyRound, CalendarClock, FileUp, ShieldCheck, BarChart3,
 } from 'lucide-react'
 
 /*
@@ -68,7 +68,7 @@ export const domains = [
 ]
 
 /* Fora das regras de negócio: preferências da conta e do sistema (abre pelo rodapé do menu) */
-export const accountDomain = { id: 'conta', label: 'Aparência', icon: Settings, groups: [] }
+export const accountDomain = { id: 'conta', label: 'Aparência', icon: Palette, groups: [] }
 
 export function visibleDomains(can, list = domains) {
   const visibleItem = id => canAccess(id, can) && (id !== 'novousuario' || !can('USUARIOS_VISUALIZAR'))

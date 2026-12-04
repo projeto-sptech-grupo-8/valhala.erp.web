@@ -82,9 +82,9 @@
 .orderHeading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 12px; margin-bottom:9px; }
 .orderHeading h2 { margin-bottom:0 !important; min-width:0; }
 .orderHeading > span { flex-shrink:0; }
-.orderTabs button[data-finalized=true] { color:#75b789; border-color:color-mix(in srgb,#4d9d6b 45%,var(--line)); background:color-mix(in srgb,#4d9d6b 8%,var(--card)); }
+.orderTabs button[data-finalized=true] { color:var(--palette-success, #75b789); border-color:color-mix(in srgb,var(--palette-success, #4d9d6b) 45%,var(--line)); background:color-mix(in srgb,var(--palette-success, #4d9d6b) 8%,var(--card)); }
 
-.orderTabs button[data-canceled=true] { color:#e97c81; border-color:color-mix(in srgb,#d64d59 55%,var(--line)); background:color-mix(in srgb,#d64d59 12%,var(--card)); }
+.orderTabs button[data-canceled=true] { color:var(--palette-danger, #e97c81); border-color:color-mix(in srgb,var(--palette-danger, #d64d59) 55%,var(--line)); background:color-mix(in srgb,var(--palette-danger, #d64d59) 12%,var(--card)); }
 
 .workspace .orderHeading > span svg { color:inherit; }
 
@@ -95,4 +95,4 @@
 .newOrderForm label { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--dim); }
 .newOrderForm input,.newOrderForm select { width:100%; min-width:0; box-sizing:border-box; min-height:44px; }
 .draftActions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
-.required { color:#e66570; }
+.required { color:var(--palette-danger, #e66570); }

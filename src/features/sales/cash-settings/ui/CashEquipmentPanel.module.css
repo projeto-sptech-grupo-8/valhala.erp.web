@@ -15,8 +15,8 @@
 .identity p { margin:8px 0 0; color:var(--dim); font-size:12px; line-height:1.65; }
 .state { display:inline-flex; align-items:center; gap:5px; padding:4px 7px; border:1px solid var(--line); border-radius:6px; color:var(--dim); font-size:10px; line-height:1.5; white-space:nowrap; }
 .state svg { flex-shrink:0; }
-.state[data-tone=success] { color:#86c49a; background:color-mix(in srgb,#4d9d6b 8%,var(--card)); border-color:color-mix(in srgb,#4d9d6b 30%,var(--line)); }
-.state[data-tone=info] { color:#86b6e1; background:color-mix(in srgb,#508fc5 8%,var(--card)); border-color:color-mix(in srgb,#508fc5 30%,var(--line)); }
+.state[data-tone=success] { color:var(--palette-success, #86c49a); background:color-mix(in srgb,var(--palette-success, #4d9d6b) 8%,var(--card)); border-color:color-mix(in srgb,var(--palette-success, #4d9d6b) 30%,var(--line)); }
+.state[data-tone=info] { color:var(--color-info, #86b6e1); background:color-mix(in srgb,var(--color-info, #508fc5) 8%,var(--card)); border-color:color-mix(in srgb,var(--color-info, #508fc5) 30%,var(--line)); }
 .terminals { border-top:1px solid var(--line); padding:18px 20px 20px; }
 .terminalHeading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
 .terminalHeading h4 { display:flex; align-items:center; gap:8px; font-size:12px; margin:0; }
@@ -28,7 +28,7 @@
 .terminalIdentity { display:grid; gap:5px; flex:1; min-width:0; overflow-wrap:anywhere; }
 .terminalIdentity strong { font-size:12px; font-weight:600; }
 .terminalIdentity > span,.terminalIdentity small { font-size:11px; color:var(--dim); line-height:1.6; }
-.terminalIdentity small { color:#edb276; }
+.terminalIdentity small { color:var(--palette-warning, #edb276); }
 .noTerminals { margin:0; padding:16px; border:1px dashed var(--line); border-radius:8px; color:var(--dim); font-size:12px; line-height:1.7; }
 .hint { margin:20px 0 0; font-size:11px; line-height:1.7; color:var(--dim); }
 .footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; border-top:1px solid var(--line); padding-top:20px; margin-top:20px; font-size:11px; color:var(--dim); }

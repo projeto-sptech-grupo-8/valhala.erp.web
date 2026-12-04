@@ -182,10 +182,10 @@
   --status-bg: var(--bad-bg);
 }
 
-:is(.stat, .channelName)[data-accent='blue'] { --status-color: #80adeb; }
-:is(.stat, .channelName)[data-accent='purple'] { --status-color: #bf9bea; }
-:global(:root[data-theme='light']) :is(.stat, .channelName)[data-accent='blue'] { --status-color: #285e9c; }
-:global(:root[data-theme='light']) :is(.stat, .channelName)[data-accent='purple'] { --status-color: #6f4898; }
+:is(.stat, .channelName)[data-accent='blue'] { --status-color: var(--color-info, #80adeb); }
+:is(.stat, .channelName)[data-accent='purple'] { --status-color: var(--color-alt, #bf9bea); }
+:global(:root[data-theme='light']) :is(.stat, .channelName)[data-accent='blue'] { --status-color: var(--color-info, #285e9c); }
+:global(:root[data-theme='light']) :is(.stat, .channelName)[data-accent='purple'] { --status-color: var(--color-alt, #6f4898); }
 
 .stat:is([data-accent='blue'], [data-accent='purple']) {
   --status-bg: color-mix(in srgb, var(--status-color) 16%, transparent);

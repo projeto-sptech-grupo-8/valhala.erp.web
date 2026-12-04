@@ -61,7 +61,7 @@
 .chartLegend { display:flex; align-items:center; flex-wrap:wrap; gap:16px; color:var(--dim); font-size:11px; }
 .chartLegend > span,.tooltipValue > span { display:inline-flex; align-items:center; gap:6px; }
 .chartLegend i,.tooltipValue i { width:9px; height:9px; border-radius:3px; background:var(--movement-in); }
-.chartLegend [data-direction=saidas] i,.tooltipValue[data-direction=saidas] i { background:var(--movement-out); }
+.chartLegend [data-direction=saidas] i,.tooltipValue[data-direction=saidas] i { background:repeating-linear-gradient(135deg, transparent 0 3px, var(--movement-hatch, transparent) 3px 4px), var(--movement-out); }
 .chartLegend > small { margin-left:auto; font-size:10px; }
 .chartScroll { min-width:0; max-width:100%; overflow-x:auto; margin-top:12px; border-radius:8px; }
 .chartScroll:focus-visible { outline:2px solid var(--gold2); outline-offset:2px; }
@@ -116,9 +116,9 @@
 .unitWarning { margin:8px 0 0; color:var(--dim); font-size:11px; line-height:1.5; }
 .payments { display:grid; gap:14px; margin:16px 0; }
 .payments [data-form=DINHEIRO] { --payment-color:var(--green); }
-.payments [data-form=PIX] { --payment-color:#14b8a6; }
-.payments [data-form=DEBITO] { --payment-color:#3b82f6; }
-.payments [data-form=CREDITO] { --payment-color:#a855f7; }
+.payments [data-form=PIX] { --payment-color:var(--color-extra, #14b8a6); }
+.payments [data-form=DEBITO] { --payment-color:var(--color-info, #3b82f6); }
+.payments [data-form=CREDITO] { --payment-color:var(--color-alt, #a855f7); }
 .paymentDot { display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; background:var(--payment-color); }
 .payments .bar > i { background:var(--payment-color); }
 .payments > div > div { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:12px; }
