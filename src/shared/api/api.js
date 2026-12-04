@@ -410,7 +410,7 @@ const realApi = {
   },
 
   usuarios: {
-    meusAcessos: (signal) => request('/usuario/me/acessos', { signal }),
+    meusAcessos: (pagina, signal) => request(`/usuario/me/acessos/paginados?pagina=${pagina}`, { signal }),
     listar:    (signal) => catalogRead('/usuario', signal).then(r => list(r).map(toUsuario)),
     obter:     (id) => request(`/usuario/${seg(id)}`).then(toUsuario),
     criar:     async (data) => request('/usuario', send('POST', await comNomePerfil(data))).then(toUsuario).catch(camposDoUsuario),

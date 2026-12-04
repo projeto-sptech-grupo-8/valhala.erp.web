@@ -94,7 +94,7 @@ export function StockOverview({ navigate, headerTarget }) {
         description="Produtos com mínimo definido e saldo zerado." action={<button type="button" className={s.kpiLink} onClick={() => navigate('reposicao', { status: 'ZERADO' })}>Ver zerados</button>} />
       <OverviewStat icon={ShieldCheck} label="Saúde do estoque" value={health.percent == null ? '—' : health.percent + '%'} accent={health.tone} progress={health.percent}
         description={stock?.produtosComMinimoDefinido === 0 ? 'Nenhum produto com mínimo definido para avaliar.' : stock?.saudaveis != null && stock?.produtosComMinimoDefinido != null ? stock.saudaveis + ' de ' + stock.produtosComMinimoDefinido + ' produtos com mínimo estão saudáveis.' : 'Produtos saudáveis entre os que têm mínimo.'}
-        help="O saldo saudável é de pelo menos 1,5 vez o mínimo. Verde a partir de 75%, amarelo de 25% a menos de 75% e vermelho abaixo de 25%." />
+        help="O saldo saudável é de pelo menos 1,5 vez o mínimo. Saúde boa a partir de 75%, em atenção de 25% a menos de 75% e baixa abaixo de 25%." />
       <OverviewStat icon={CalendarX} label="Lotes vencidos" value={formatCount(expired)} accent={alertColor(expired)} description="Lotes de produtos ativos com saldo e validade passada."
         action={<button type="button" className={s.kpiLink} onClick={() => navigate('validades', { situacao: 'VENCIDO' })}>Ver lotes vencidos</button>} />
     </section>

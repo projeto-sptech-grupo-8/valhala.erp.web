@@ -9,6 +9,7 @@ import { useListParams, useQueryResource } from '@/shared/lib/hooks/usePagedQuer
 import { DataTable } from '@/shared/ui/data-table/DataTable.jsx'
 import { PageSizeControl } from '@/shared/ui/data-table/PageSizeControl.jsx'
 import { fmtBRL, fmtNum } from '@/shared/lib/format.js'
+import { ConfirmModal } from '@/shared/ui/feedback/ManagementFeedback.jsx'
 import { useToast } from '@/shared/ui/notifications/useToast.js'
 import { stamp } from '@/shared/lib/csv.js'
 import { EtiquetasModal } from '@/features/catalog/product-labels'
@@ -41,9 +42,10 @@ function ProductFilterButtons({ label, value, options, onChange }) {
 }
 
 export function Products({ navigate }) {
-  const { can } = useStore()
+  const { can, invalidateCatalog } = useStore()
   const { params, update, clear } = useListParams()
   const [detail, setDetail] = useState(null)
+  const [statusProduct, setStatusProduct] = useState(null)
   const [showMargin, setShowMargin] = useState(false)
   const [showTurnover, setShowTurnover] = useState(false)
   const [metricRevision, setMetricRevision] = useState(0)
@@ -101,7 +103,7 @@ export function Products({ navigate }) {
       return <StatusChip status={getStatus({ qty: saldo, min: p.estoqueMinimoBase })} />
     } },
     { key: 'ativo', header: 'Status', width: 85, sort: false, render: p => <span className={ui.status} data-active={p.ativo}>{p.ativo ? 'Ativo' : 'Inativo'}</span> },
-    { key: 'actions', header: 'Ações', width: 65, align: 'center', sort: false, render: p => <ProductRowActions product={p} can={can} onDetail={() => setDetail(p.id)} navigate={navigate} /> },
+    { key: 'actions', header: 'Ações', width: 65, align: 'center', sort: false, render: p => <ProductRowActions product={p} can={can} onDetail={() => setDetail(p.id)} onChangeStatus={setStatusProduct} navigate={navigate} /> },
   ]
   return <>
     <section className={ui.panel} aria-labelledby="catalog-filter-title">
@@ -142,6 +144,44 @@ export function Products({ navigate }) {
     </div>
     {importOpen && can('MOVIMENTAR_ESTOQUE') && <ImportProductsModal navigate={navigate} onClose={() => { setImportOpen(false); update({ importar: '' }, false); query.reload() }} />}
     {detail && <ProductDetail key={detail} id={detail} onClose={() => setDetail(null)} navigate={navigate} />}
+    {statusProduct && can('GERENCIAR_ESTOQUE') && <ProductStatusModal product={statusProduct}
+      onClose={() => setStatusProduct(null)} onSaved={() => {
+        setStatusProduct(null)
+        invalidateCatalog?.()
+        if (params.ativo && params.pagina > 0 && rows.length === 1) {
+          update({ pagina: params.pagina - 1 }, false)
+        }
+        refresh()
+      }} />}
     {labels && <EtiquetasModal products={labels} onClose={() => setLabels(null)} />}
   </>
+}
+
+function ProductStatusModal({ product, onClose, onSaved }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const toast = useToast()
+  const active = !product.ativo
+  const action = active ? 'Ativar' : 'Inativar'
+
+  async function confirm() {
+    setBusy(true)
+    setError('')
+    try {
+      await api.produtos.atualizar(product.id, { ativo: active })
+      toast(product.name, { title: active ? 'Cadastro ativado' : 'Cadastro inativado' })
+      onSaved()
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <ConfirmModal title={`${action} ${product.name}?`} confirmLabel={action} busy={busy} error={error}
+    onClose={onClose} onConfirm={confirm}>
+    <p>{active
+      ? 'O item voltará a aparecer entre os produtos ativos e no catálogo do Caixa.'
+      : 'O item sairá do catálogo do Caixa. O cadastro poderá ser ativado novamente.'}</p>
+  </ConfirmModal>
 }

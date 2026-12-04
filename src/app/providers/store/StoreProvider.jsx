@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { StoreCtx } from '@/entities/store'
 import { makeCan } from '@/entities/access'
-import { readTheme, saveTheme, applyTheme, clearTheme } from '@/entities/preferences'
+import { readTheme, saveTheme, applyTheme, clearTheme, readPalette, savePalette, applyPalette } from '@/entities/preferences'
 import { api, toReceita, fromMovimento, toMovimento } from '@/shared/api/api.js'
 import {
   addLot, normalizeLots, weightedCost, SEM_LOTE,
@@ -196,11 +196,18 @@ export function StoreProvider({ user, onUserChange, onLogout, children }) {
   const [theme, setThemeState] = useState(readTheme)
   useEffect(() => { applyTheme(theme) }, [theme])
   useEffect(() => clearTheme, [])
+  const [colorPalette, setColorPaletteState] = useState(readPalette)
+  useEffect(() => { applyPalette(colorPalette) }, [colorPalette])
+  useEffect(() => () => applyPalette('default'), [])
+  const setColorPalette = (palette) => {
+    setColorPaletteState(palette)
+    savePalette(palette)
+  }
   const setTheme = (t) => { setThemeState(t); saveTheme(t) }
   // sessão: atualizar dados do usuário logado e encerrar a sessão (ex.: permissões revogadas)
   const session = { updateSelf: (u) => onUserChange?.({ ...user, ...u }), logout: (opts) => onLogout?.(opts) }
   return (
-    <StoreCtx.Provider value={{ ...state, importarNF, print: job => setPrintJob({ ...job, id: Date.now() }), clearPrint: () => setPrintJob(null), invalidateCatalog, operador, user, role, can, session, theme, setTheme, printJob, catalog: { ...catalog, remote: true, reload: reloadCatalog } }}>
+    <StoreCtx.Provider value={{ ...state, importarNF, print: job => setPrintJob({ ...job, id: Date.now() }), clearPrint: () => setPrintJob(null), invalidateCatalog, operador, user, role, can, session, theme, setTheme, colorPalette, setColorPalette, printJob, catalog: { ...catalog, remote: true, reload: reloadCatalog } }}>
       {children}
     </StoreCtx.Provider>
   )

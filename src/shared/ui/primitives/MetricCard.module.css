@@ -171,7 +171,7 @@
   height: 12px;
 }
 
-.metric[data-tone=info] { --metric-status:#69a9df; --metric-status-bg:color-mix(in srgb,#69a9df 12%,transparent); }
+.metric[data-tone=info] { --metric-status:var(--color-info, #69a9df); --metric-status-bg:color-mix(in srgb,var(--color-info, #69a9df) 12%,transparent); }
 
 @media (max-width: 1200px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

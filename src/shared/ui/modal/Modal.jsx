@@ -4,7 +4,7 @@ import { useDialog } from '@/shared/lib/hooks/useDialog.js'
 import s from '@/shared/ui/modal/Modal.module.css'
 
 /* ─── Modal centralizado (pagamento, abertura/fechamento de caixa, confirmações) ─── */
-export function Modal({ title, subtitle, onClose, children, footer, width = 480, className = '', busy = false }) {
+export function Modal({ title, subtitle, onClose, children, footer, width = 480, className = '', busy = false, showClose = true }) {
   const ref = useDialog(onClose)
   const titleId = useId()
   return (
@@ -16,7 +16,7 @@ export function Modal({ title, subtitle, onClose, children, footer, width = 480,
             <h2 id={titleId}>{title}</h2>
             {subtitle && <p>{subtitle}</p>}
           </div>
-          <button className={s.close} disabled={busy} onClick={onClose} aria-label="Fechar" title="Fechar (Esc)"><X size={16} /></button>
+          {showClose && <button type="button" className={s.close} disabled={busy} onClick={onClose} aria-label="Fechar" title="Fechar (Esc)"><X size={16} /></button>}
         </header>
         <div className={s.body}>{children}</div>
         {footer && <footer className={s.foot}>{footer}</footer>}

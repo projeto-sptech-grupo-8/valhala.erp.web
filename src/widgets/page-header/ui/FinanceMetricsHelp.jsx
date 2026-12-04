@@ -3,7 +3,6 @@ import { CircleHelp } from 'lucide-react'
 import { LIMITE_FALTA_RECORRENTE, METAS, PRIORIDADES_ABC, TONE_COLOR } from '@/entities/reports'
 import ui from './PageHeader.module.css'
 
-const corPorTom = { ok: 'verde', warn: 'amarelo', bad: 'vermelho' }
 const desempenho = [
   { tone: 'ok', label: 'Bom', description: 'O indicador atingiu a meta.' },
   { tone: 'warn', label: 'Médio', description: 'O indicador está na faixa de atenção.' },
@@ -28,7 +27,7 @@ const financeHelp = {
     intro: 'O saldo financeiro acumulado reúne os recebimentos das vendas e as baixas das contas financeiras. O dinheiro da gaveta fica na tela Caixa.',
     rules: [
       ['Cobertura das contas a pagar em 30 dias', metaMinima(METAS.coberturaPagar, '×')],
-      ['A pagar em 30 dias', 'Vermelho quando há contas vencidas. Amarelo quando há vencimentos em até 7 dias. Azul quando não há urgências.'],
+      ['A pagar em 30 dias', 'O indicador distingue contas vencidas, vencimentos em até 7 dias e períodos sem urgências.'],
     ],
   },
   dre: {
@@ -39,7 +38,7 @@ const financeHelp = {
 }
 const faixasRelatorios = {
   margem: margensECustos,
-  ruptura: [['Falta de estoque', `Verde para 0 dias registrados. Amarelo quando faltou em até ${LIMITE_FALTA_RECORRENTE}% dos dias. Vermelho quando faltou em mais de ${LIMITE_FALTA_RECORRENTE}% dos dias.`]],
+  ruptura: [['Falta de estoque', `Sem registro quando não há dias de falta. Pontual até ${LIMITE_FALTA_RECORRENTE}% dos dias. Recorrente acima desse percentual.`]],
   perdas: [['Perdas no período', metaMaxima(METAS.perdasFaturamento, 'do faturamento')]],
 }
 
@@ -56,7 +55,7 @@ function Legenda({ tone, label, description }) {
     <span className={ui.legendRow}>
       <span className={ui.legendDot} style={{ background: color }} aria-hidden="true" />
       <span>
-        <strong style={{ color }}>{label} · {corPorTom[tone]}</strong>
+        <strong style={{ color }}>{label}</strong>
         {description && <span>{description}</span>}
       </span>
     </span>
@@ -69,7 +68,7 @@ function ChannelHelpContent() {
     <span className={ui.metricsHelpRule}>O relatório considera os pedidos concluídos no período selecionado.</span>
     <span className={ui.metricsHelpRule}>
       <strong>Cores dos canais</strong>
-      <span>Balcão em dourado, Mesa em verde, Retirada em azul e Delivery em roxo. As cores identificam os canais nos indicadores e na tabela.</span>
+      <span>Balcão, Mesa, Retirada e Delivery estão identificados pelo nome nos indicadores e na tabela.</span>
     </span>
     <span className={ui.metricsHelpSection}>
       <strong className={ui.legendTitle}>Como ler os indicadores</strong>

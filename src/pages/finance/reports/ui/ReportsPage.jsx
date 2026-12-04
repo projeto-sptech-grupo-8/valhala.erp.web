@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import {
@@ -29,15 +29,15 @@ import s from './ReportsPage.module.css'
 const ABAS = [
   { id: 'abc', label: 'Curva ABC', Icon: ChartNoAxesCombined, title: 'Produtos que mais faturam',
     description: 'Veja quais produtos mais contribuem para o faturamento.' },
-  { id: 'margem', endpoint: 'margem-categorias', label: 'Margem por categoria', Icon: Percent, title: 'Margem por categoria',
+  { id: 'margem', endpoint: 'margem-categorias', label: 'Margens', Icon: Percent, title: 'Margem por categoria',
     description: 'Compare quanto sobra das vendas depois de descontar o custo dos produtos.' },
   { id: 'ruptura', label: 'Falta de estoque', Icon: PackageX, title: 'Falta de estoque',
     description: 'Veja quais produtos ficaram sem estoque e quanto isso pode ter custado.' },
-  { id: 'horarios', label: 'Horários de venda', Icon: Clock3, title: 'Horários de venda',
+  { id: 'horarios', label: 'Horários', Icon: Clock3, title: 'Horários de venda',
     description: 'Identifique os dias e horários em que o caixa fica mais movimentado.' },
-  { id: 'canais', label: 'Canais de venda', Icon: Store, title: 'Canais de venda',
+  { id: 'canais', label: 'Canais', Icon: Store, title: 'Canais de venda',
     description: 'Compare as vendas de balcão, mesa, retirada e delivery.' },
-  { id: 'perdas', label: 'Perdas por motivo', Icon: TrendingDown, title: 'Perdas por motivo',
+  { id: 'perdas', label: 'Perdas', Icon: TrendingDown, title: 'Perdas por motivo',
     description: 'Veja quanto foi perdido a preço de custo e quais motivos mais pesaram.' },
 ]
 const PERIODOS = [7, 30, 90].map(id => ({ id, label: `${id} dias` }))
@@ -776,6 +776,25 @@ function Perdas({ data, receita, unidade }) {
 export function Relatorios({ navigate, pageParams, headerActionsElement }) {
   const toast = useToast()
   const aba = ABAS.find(tab => tab.id === pageParams?.aba) ?? ABAS[0]
+  const tabsRef = useRef(null)
+  useEffect(() => {
+    const tabs = tabsRef.current
+    const current = tabs?.querySelector('[aria-current="page"]')
+    if (!current) return
+    function revealCurrent() {
+      const left = tabs.getBoundingClientRect().left + tabs.clientLeft
+      const right = left + tabs.clientWidth
+      const link = current.getBoundingClientRect()
+      if (link.left < left) tabs.scrollLeft += Math.floor(link.left - left)
+      else if (link.right > right) tabs.scrollLeft += Math.ceil(link.right - right)
+    }
+
+    revealCurrent()
+    const observer = new ResizeObserver(revealCurrent)
+    observer.observe(tabs)
+    Array.from(tabs.children).forEach(link => observer.observe(link))
+    return () => observer.disconnect()
+  }, [aba.id])
   const periodo = PERIODOS.find(opcao => opcao.id === Number(pageParams?.dias)) ?? PERIODOS[1]
   const dias = periodo.id
   const unidade = pageParams?.unidade === 'percentual' ? 'percentual' : 'reais'
@@ -802,7 +821,7 @@ export function Relatorios({ navigate, pageParams, headerActionsElement }) {
   return (
     <div className={s.reports}>
       {headerActionsElement ? createPortal(seletorPeriodo, headerActionsElement) : seletorPeriodo}
-      <nav className={s.tabs} aria-label="Tipos de relatório">
+      <nav ref={tabsRef} className={s.tabs} aria-label="Tipos de relatório">
         {ABAS.map(({ id, label, Icon }) => (
           <Link key={id} to={{ pathname: '/relatorios', search: new URLSearchParams({ ...filtros, aba: id }).toString() }}
             replace aria-current={aba.id === id ? 'page' : undefined}>

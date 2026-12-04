@@ -17,6 +17,7 @@ async function setup(page, { recipeFailure = false, readOnly = false } = {}) {
     if (path === '/usuario') return respond([{ id: 'user-test', name: 'Teste' }])
     if (path === '/usuario/me') return respond({ id: 'user-test', name: 'Teste', profileName: readOnly ? 'Somente leitura' : 'Gerente', permissoes: ['VISUALIZAR_ESTOQUE'] })
     if (path === '/auth/csrf') return respond({ token: 'test-csrf' })
+    if (path === '/usuario/me/acessos/paginados') return respond(envelope([], 0, 5))
     if (path === '/categorias' || path === '/categorias/venda') return respond(envelope([category]))
     if (path === '/categorias/1') return respond(category)
     if (path === '/produtos' && request.method() === 'POST') {
@@ -228,6 +229,48 @@ test('criação rápida de categoria preserva os dados do produto e seleciona o 
   expect(calls.some(c => c.path === '/produtos' && c.method === 'POST')).toBe(false)
 })
 
+test('catálogo altera o status por PATCH e mostra os bloqueios do servidor', async ({ page }) => {
+  await setup(page)
+  let product = { ...strawberry, quantidadeEstoque: 0 }
+  const updates = []
+  await page.route('http://localhost:8080/produtos?*', route =>
+    route.fulfill({ headers: feedbackHeaders, json: envelope([product]) }))
+  await page.route('http://localhost:8080/produtos/' + product.id, route => {
+    if (route.request().method() === 'OPTIONS') return route.fallback()
+    expect(route.request().method()).toBe('PATCH')
+    const patch = route.request().postDataJSON()
+    updates.push(patch)
+    if (updates.length === 1) {
+      return route.fulfill({ status: 409, headers: feedbackHeaders, json: {
+        message: 'Produto não pode ser inativado porque possui movimentações de estoque registradas',
+      } })
+    }
+    product = { ...product, ...patch }
+    return route.fulfill({ headers: feedbackHeaders, json: product })
+  })
+
+  await page.goto('/#/produtos')
+  const row = page.getByRole('row').filter({ has: page.getByRole('button', { name: 'Morango', exact: true }) })
+  const actions = row.getByRole('button', { name: 'Ações de Morango', exact: true })
+  const dialog = page.getByRole('dialog')
+  await actions.click()
+  await page.getByRole('menuitem', { name: 'Inativar', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Inativar', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toContainText('possui movimentações de estoque registradas')
+  await expect(row.getByText('Ativo', { exact: true })).toBeVisible()
+
+  await dialog.getByRole('button', { name: 'Inativar', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(row.getByText('Inativo', { exact: true })).toBeVisible()
+
+  await actions.click()
+  await page.getByRole('menuitem', { name: 'Ativar', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Ativar', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(row.getByText('Ativo', { exact: true })).toBeVisible()
+  expect(updates).toEqual([{ ativo: false }, { ativo: false }, { ativo: true }])
+})
+
 test('permissões e tela pequena não oferecem ações de gravação', async ({ page }) => {
   await setup(page, { readOnly: true })
   await page.setViewportSize({ width: 390, height: 844 })
@@ -235,6 +278,9 @@ test('permissões e tela pequena não oferecem ações de gravação', async ({ 
   await expect(page.getByRole('button', { name: 'Morango', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Novo produto' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Editar Morango' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ações de Morango' }).click()
+  await expect(page.getByRole('menuitem', { name: /^(Ativar|Inativar)$/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.screenshot({ path: 'test-results/catalog-mobile.png', fullPage: true })
 })
@@ -1097,9 +1143,105 @@ test('configurações ficam no menu lateral e conta contém apenas aparência', 
   await expect(appearance.getByRole('link')).toHaveCount(0)
   await expect(appearance.getByRole('radio').first()).toBeVisible()
   await page.keyboard.press('Escape')
+  const sidebar = page.getByRole('complementary', { name: 'Menu lateral' })
+  const zoomHelp = sidebar.locator('footer').getByRole('button', { name: 'Atalhos de zoom da tela' })
+  await zoomHelp.hover()
+  const zoomTip = page.getByRole('tooltip')
+  await expect(zoomTip).toContainText('Ctrl + + Aumentar')
+  await expect(zoomTip).toContainText('Ctrl + − Diminuir')
+  await expect(zoomTip).toContainText('Ctrl + 0 Restaurar')
+  await zoomHelp.click()
+  await page.keyboard.press('Escape')
+  await expect(zoomTip).toBeHidden()
+  await expect(appearance).toBeHidden()
   await page.goto('/#/seguranca')
   await expect(page).toHaveURL(/#\/geral\?aba=seguranca$/)
   await expect(page.getByRole('heading', { name: 'Alterar senha', exact: true })).toBeVisible()
+})
+
+test('últimos acessos mostra cinco por página em ordem decrescente', async ({ page }) => {
+  await setup(page)
+  const events = Array.from({ length: 12 }, (_, index) => {
+    const day = 12 - index
+    return { id: day, tipoEvento: 'LOGIN_SUCESSO', dispositivo: `Dispositivo ${day}`, ocorridoEm: `2026-11-${String(day).padStart(2, '0')}T12:00:00`, ipOrigem: '192.0.2.1' }
+  })
+  await page.route('http://localhost:8080/usuario/me/acessos/paginados?*', route => {
+    const pageNumber = Number(new URL(route.request().url()).searchParams.get('pagina'))
+    return route.fulfill({ headers: feedbackHeaders, json: {
+      itens: events.slice(pageNumber * 5, pageNumber * 5 + 5),
+      pagina: pageNumber, tamanho: 5, totalItens: 12, totalPaginas: 3,
+      primeira: pageNumber === 0, ultima: pageNumber === 2,
+    } })
+  })
+  await page.goto('/#/seguranca')
+  const card = page.getByRole('article', { name: 'Últimos acessos', exact: true })
+  const items = card.getByRole('listitem')
+  const previous = card.getByRole('button', { name: 'Página anterior', exact: true })
+  const next = card.getByRole('button', { name: 'Próxima página', exact: true })
+  await expect(items).toHaveCount(5)
+  await expect(items.first()).toContainText('Dispositivo 12')
+  await expect(items.last()).toContainText('Dispositivo 8')
+  await expect(previous).toBeDisabled()
+  await expect(card).not.toContainText('192.0.2.1')
+
+  await next.click()
+  await expect(items).toHaveCount(5)
+  await expect(items.first()).toContainText('Dispositivo 7')
+  await expect(items.last()).toContainText('Dispositivo 3')
+  await next.click()
+  await expect(items).toHaveCount(2)
+  await expect(items.first()).toContainText('Dispositivo 2')
+  await expect(next).toBeDisabled()
+  await previous.click()
+  await expect(items.first()).toContainText('Dispositivo 7')
+})
+
+test('paletas de daltonismo mudam os estados e persistem nos dois temas', async ({ page }) => {
+  await setup(page)
+  await page.goto('/#/geral')
+  const root = page.locator('html')
+  const palette = page.getByRole('radiogroup', { name: 'Paleta para daltonismo', exact: true })
+  const defaultPalette = palette.getByRole('radio', { name: 'Padrão do sistema', exact: true })
+  const theme = page.getByRole('radiogroup', { name: 'Tema do painel', exact: true })
+  const preview = page.getByRole('list', { name: 'Prévia das cores da interface', exact: true }).getByRole('listitem')
+  const colors = () => preview.evaluateAll(chips => chips.map(chip => getComputedStyle(chip).color))
+  const modes = [
+    ['deuteranopia', 'Deuteranopia'],
+    ['protanopia', 'Protanopia'],
+    ['tritanopia', 'Tritanopia'],
+    ['achromatopsia', 'Acromatopsia (tons de cinza)'],
+  ]
+  await expect(palette.getByRole('radio')).toHaveCount(5)
+  await defaultPalette.focus()
+  await defaultPalette.press('ArrowRight')
+  await expect(palette.getByRole('radio', { name: 'Deuteranopia', exact: true })).toBeChecked()
+
+  for (const themeName of ['Escuro', 'Claro']) {
+    await theme.getByRole('radio', { name: themeName, exact: true }).check()
+    await defaultPalette.check()
+    const palettes = new Set([JSON.stringify(await colors())])
+    for (const [mode, label] of modes) {
+      await palette.getByRole('radio', { name: label, exact: true }).check()
+      await expect(root).toHaveAttribute('data-color-palette', mode)
+      const applied = await colors()
+      expect(new Set(applied).size).toBe(3)
+      expect(palettes.has(JSON.stringify(applied))).toBe(false)
+      palettes.add(JSON.stringify(applied))
+      if (mode === 'achromatopsia') {
+        expect(applied.every(color => /^rgb\((\d+), \1, \1\)$/.test(color))).toBe(true)
+      }
+    }
+  }
+
+  await page.goto('/#/produtos')
+  await expect(page.getByRole('heading', { name: 'Filtro de produtos', exact: true })).toBeVisible()
+  await expect(root).toHaveAttribute('data-color-palette', 'achromatopsia')
+  await page.goto('/#/geral')
+  await page.reload()
+  await expect(palette.getByRole('radio', { name: 'Acromatopsia (tons de cinza)', exact: true })).toBeChecked()
+  await expect(root).toHaveAttribute('data-theme', 'light')
+  await defaultPalette.check()
+  await expect(root).not.toHaveAttribute('data-color-palette')
 })
 
 test('configurações preservam acesso restrito e exibem o tema sem corte no celular', async ({ page }) => {
@@ -1113,8 +1255,19 @@ test('configurações preservam acesso restrito e exibem o tema sem corte no cel
   const theme = appearance.getByRole('radiogroup', { name: 'Tema do painel' })
   await expect(theme.getByRole('radio')).toHaveCount(2)
   await expect(theme).toBeVisible()
+  await expect(appearance.getByRole('radiogroup', { name: 'Paleta para daltonismo' })).toBeVisible()
   expect(await appearance.evaluate(card => card.scrollWidth <= card.clientWidth)).toBe(true)
   await expect(page.getByRole('heading', { name: 'Regras do caixa', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Abrir menu', exact: true }).click()
+  const menu = page.getByRole('dialog', { name: 'Menu lateral' })
+  const appearanceShortcut = menu.getByRole('button', { name: 'Aparência', exact: true })
+  const appearanceIcon = appearanceShortcut.locator('svg.lucide-palette')
+  await expect(appearanceIcon).toBeVisible()
+  await expect(appearanceIcon).toHaveCSS('color', await appearanceShortcut.getByText('Aparência', { exact: true }).evaluate(label => getComputedStyle(label).color))
+  await appearanceShortcut.click()
+  await expect(menu.getByRole('radiogroup', { name: 'Aparência', exact: true })).toBeVisible()
+  await menu.getByRole('button', { name: 'Atalhos de zoom da tela' }).click()
+  await expect(page.getByRole('tooltip')).toContainText('Ctrl + 0 Restaurar')
 })
 
 test('catálogo destaca saldo zerado e explica as cores na ajuda', async ({ page }) => {
@@ -1138,6 +1291,29 @@ test('catálogo destaca saldo zerado e explica as cores na ajuda', async ({ page
   await help.focus()
   await expect(page.getByRole('tooltip')).toContainText('Zerado · linha vermelha')
   await expect(page.getByRole('tooltip')).toContainText('Clique em Por receita ou Na receita')
+})
+
+test('subabas de relatórios ficam em uma linha e exibem a aba ativa no celular', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 1120, height: 800 })
+  await page.goto('/#/relatorios?aba=perdas&dias=90')
+  const nav = page.getByRole('navigation', { name: 'Tipos de relatório' })
+  const active = nav.getByRole('link', { name: 'Perdas', exact: true })
+  await expect(nav.getByRole('link')).toHaveCount(6)
+  await expect(active).toHaveAttribute('aria-current', 'page')
+  const rows = () => nav.getByRole('link').evaluateAll(links =>
+    new Set(links.map(link => Math.round(link.getBoundingClientRect().top))).size)
+  expect(await rows()).toBe(1)
+  expect(await nav.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.reload()
+  await expect(active).toBeVisible()
+  expect(await rows()).toBe(1)
+  await expect.poll(() => active.evaluate(link =>
+    link.getBoundingClientRect().right <= link.parentElement.getBoundingClientRect().right + 1)).toBe(true)
+  await nav.getByRole('link', { name: 'Curva ABC', exact: true }).click()
+  await expect(page).toHaveURL(/aba=abc&dias=90/)
 })
 
 test('ajuda financeira acompanha a seção aberta', async ({ page }) => {
@@ -1867,6 +2043,8 @@ test('duas formas preservam o primeiro pagamento quando o segundo falha e retoma
  await page.goto('/#/caixa?pedidoId=split-order')
  await page.getByRole('button',{name:'Receber pagamento',exact:true}).click()
  let dialog=page.getByRole('dialog')
+ await expect(dialog.getByRole('button',{name:'Voltar ao pedido',exact:true})).toBeVisible()
+ await expect(dialog.getByRole('button',{name:'Fechar',exact:true})).toHaveCount(0)
  await dialog.getByRole('button',{name:'Sim',exact:true}).click()
  await dialog.getByLabel('Valor do primeiro pagamento',{exact:true}).fill('40,00')
  await expect(dialog.getByLabel('Valor do segundo pagamento',{exact:true})).toHaveValue('60,00')
@@ -2804,6 +2982,10 @@ test('início usa indicadores globais, movimentos limitados e caixa real sem car
  await expect(alerts.getByRole('region',{name:'Cobertura do estoque mínimo'})).toContainText('30 sem mínimo')
  await expect(alerts.locator('[data-tone="near"] dd:first-of-type')).toHaveText('20')
  const chart = page.getByRole('article',{name:'Série de movimentações'})
+ const pattern = chart.locator('svg pattern')
+ await expect(pattern).toHaveCount(1)
+ const patternId = await pattern.getAttribute('id')
+ await expect(chart.locator(`path[fill="url(#${patternId})"]`).first()).toBeVisible()
  await expect(chart).toContainText('Mês com mais saídas')
  await expect(chart).toContainText('novembro de 2026')
  await expect(chart).toContainText('4 lançamentos')
@@ -2914,6 +3096,75 @@ test('início mantém unidade-base explícita quando não consegue confirmar fra
  await expect(alerts.getByText(/200 garrafa/)).toHaveCount(0)
  await expect(page.getByText('63%',{exact:true})).toBeVisible()
 })
+
+test('campos da conferência de fechamento ficam alinhados e com larguras iguais', async ({ page }) => {
+  await setup(page)
+  await page.route('http://localhost:8080/caixa/sessoes/atual**', route => route.fulfill({
+    headers: feedbackHeaders, json: dashboardTurn(),
+  }))
+  await page.goto('/#/caixa')
+  await page.getByRole('button', { name: 'Fechar caixa', exact: true }).click()
+  const modal = page.getByRole('dialog', { name: 'Conferência de fechamento', exact: true })
+  const amount = modal.getByRole('spinbutton', { name: /Dinheiro contado/ })
+  const reason = modal.getByRole('textbox', { name: 'Justificativa se houver diferença', exact: true })
+  const notes = modal.getByRole('textbox', { name: 'Observação', exact: true })
+
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 880 })
+    const [first, second, third] = await Promise.all([amount.boundingBox(), reason.boundingBox(), notes.boundingBox()])
+    for (const field of [second, third]) {
+      expect(field.x).toBeCloseTo(first.x, 0)
+      expect(field.width).toBeCloseTo(first.width, 0)
+      expect(field.height).toBeCloseTo(first.height, 0)
+    }
+    expect(second.y).toBeGreaterThan(first.y)
+    expect(third.y).toBeGreaterThan(second.y)
+  }
+})
+
+for (const isCsrfRejection of [true, false]) {
+  test(`fechamento do caixa ${isCsrfRejection ? 'renova o token e reenvia uma vez' : 'preserva um bloqueio de permissão'}`, async ({ page }) => {
+    await setup(page)
+    await page.context().addCookies([{ name: 'XSRF-TOKEN', value: 'token-antigo', url: 'http://127.0.0.1:5184' }])
+    let csrfReads = 0
+    const attempts = []
+    await page.route('http://localhost:8080/auth/csrf', route => {
+      csrfReads++
+      return route.fulfill({ headers: feedbackHeaders, json: { token: 'token-renovado' } })
+    })
+    await page.route('http://localhost:8080/caixa/sessoes/atual**', route => route.fulfill({
+      headers: feedbackHeaders, json: dashboardTurn(),
+    }))
+    await page.route('http://localhost:8080/caixa/sessoes/dashboard-turn/fechamento', route => {
+      if (route.request().method() === 'OPTIONS') return route.fallback()
+      attempts.push({ token: route.request().headers()['x-xsrf-token'], body: route.request().postDataJSON() })
+      if (attempts.length === 1) {
+        const message = isCsrfRejection ? 'Token CSRF ausente ou inválido' : 'Você não tem permissão para esta ação.'
+        return route.fulfill({ status: 403, headers: feedbackHeaders, json: { message } })
+      }
+      return route.fulfill({ headers: feedbackHeaders, json: { id: 'dashboard-turn', status: 'FECHADA' } })
+    })
+
+    await page.goto('/#/caixa')
+    await page.getByRole('button', { name: 'Fechar caixa', exact: true }).click()
+    const modal = page.getByRole('dialog', { name: 'Conferência de fechamento', exact: true })
+    await modal.getByRole('spinbutton', { name: /Dinheiro contado/ }).fill('175')
+    await modal.getByRole('button', { name: 'Confirmar', exact: true }).click()
+
+    if (isCsrfRejection) {
+      await expect(modal).toHaveCount(0)
+      expect(attempts).toHaveLength(2)
+      expect(attempts[1]).toEqual({ token: 'token-renovado', body: attempts[0].body })
+      expect(csrfReads).toBe(1)
+    } else {
+      await expect(modal.getByRole('alert')).toContainText('Você não tem permissão para esta ação.')
+      expect(attempts).toHaveLength(1)
+      expect(csrfReads).toBe(0)
+    }
+    expect(attempts[0].token).toBe('token-antigo')
+    expect(attempts[0].body.dinheiroContado).toBe(175)
+  })
+}
 
 test('sair sem caixa aberto encerra acesso sem tentar fechamento', async ({page})=>{
  await setup(page)

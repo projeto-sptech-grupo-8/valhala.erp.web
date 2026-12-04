@@ -18,14 +18,14 @@
 .bands small { color: var(--dim); font-weight: 400; margin-top: 3px; }
 .dot { width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; background: var(--metric-color); flex-shrink: 0; }
 .bands [data-tone="red"] { --metric-color: var(--red); }
-.bands [data-tone="orange"] { --metric-color: #d97706; }
+.bands [data-tone="orange"] { --metric-color: var(--palette-warning, #d97706); }
 .bands [data-tone="yellow"] { --metric-color: var(--gold2); }
 .bands [data-tone="green"] { --metric-color: var(--green); }
 .tooltip .footnote { padding-top: 12px; border-top: 1px solid var(--line); font-size: 11px; }
 .metric { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; font-size: 11px; color: var(--metric-color, var(--dim)); }
 .metric strong { font-size: 13px; }
 .metric[data-tone="red"] { --metric-color: var(--red); }
-.metric[data-tone="orange"] { --metric-color: #d97706; }
+.metric[data-tone="orange"] { --metric-color: var(--palette-warning, #d97706); }
 .metric[data-tone="yellow"] { --metric-color: var(--gold2); }
 .metric[data-tone="green"] { --metric-color: var(--green); }
 .bar { width: 80px; height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
