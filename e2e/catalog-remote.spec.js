@@ -3326,6 +3326,29 @@ async function expectResponsiveBounds(page, screen, widths = [320, 390, 768, 102
   }
 }
 
+test('submenu de vendas rola até ajustes do caixa em uma janela baixa', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 1280, height: 420 })
+  await page.goto('/#/produtos')
+  const menu = page.getByRole('navigation', { name: 'Menu principal', exact: true })
+  await menu.getByRole('button', { name: 'Vendas', exact: true }).click()
+  const sales = page.getByRole('region', { name: 'Opções de Vendas', exact: true })
+  const adjustments = sales.getByRole('link', { name: /^Ajustes do caixa/ })
+  await expect(sales).toBeVisible()
+  expect(await sales.evaluate(element => {
+    const { top, bottom } = element.getBoundingClientRect()
+    return top >= 7 && bottom <= window.innerHeight - 7
+  })).toBe(true)
+  expect(await sales.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
+
+  await sales.hover()
+  await page.mouse.wheel(0, 600)
+  await expect.poll(() => sales.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await expect(adjustments).toBeInViewport()
+  await adjustments.click()
+  await expect(page).toHaveURL(/#\/ajustescaixa/)
+})
+
 test('painel operacional e formulários mantêm a largura útil de celular a desktop', async ({ page }) => {
   test.setTimeout(100_000)
   await setup(page)

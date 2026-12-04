@@ -109,7 +109,7 @@ function Flyout({ domain, anchor, current, onPick, onClose, footer }) {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // na metade de baixo da tela, a caixa cresce para cima (nunca sai da viewport)
+  // Na metade de baixo, o submenu abre para cima. A altura usa o espaço desse lado.
   const pos = domain.id === 'conta'
     ? { left: Math.max(8, Math.min(anchor.profileLeft, window.innerWidth - 328)), bottom: Math.max(8, window.innerHeight - anchor.top + 6) }
     : anchor.top > window.innerHeight / 2
@@ -123,9 +123,9 @@ function Flyout({ domain, anchor, current, onPick, onClose, footer }) {
       role="region"
       aria-label={`Opções de ${domain.label}`}
       className={s.flyout}
-      style={pos}
+      style={{ ...pos, '--flyout-offset': `${pos.top ?? pos.bottom}px` }}
       tabIndex={-1}
-      onBlur={(e) => { if (!ref.current?.contains(e.relatedTarget) && e.relatedTarget !== anchor.btn) onClose(false) }}
+      onBlur={(e) => { if (e.relatedTarget && !ref.current?.contains(e.relatedTarget) && e.relatedTarget !== anchor.btn) onClose(false) }}
     >
       <header>{domain.label}</header>
       {domain.groups.map((g, gi) => (
