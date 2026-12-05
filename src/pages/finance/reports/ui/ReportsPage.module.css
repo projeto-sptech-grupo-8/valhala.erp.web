@@ -316,6 +316,7 @@
 
 .abcLegend li { display: inline-flex; align-items: center; gap: 6px; }
 .abcLegend i { width: 8px; height: 8px; border-radius: 50%; }
+.abcLegend .abcThreshold { width: 16px; height: 0; border-top: 2px dashed currentColor; border-radius: 0; }
 
 .abcTooltip { max-width: 230px; white-space: normal; overflow-wrap: anywhere; }
 .abcTooltip > span { font-size: 12px; font-weight: 600; }

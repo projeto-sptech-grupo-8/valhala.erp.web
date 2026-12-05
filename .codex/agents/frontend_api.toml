@@ -1,0 +1,9 @@
+name = "frontend_api"
+description = "Implemente o consumo da API REST no front-end, incluindo sessão, permissões, filtros e paginação."
+developer_instructions = """
+Trabalhe na integração da SPA valhala.erp.web. Localize a chamada atual em src/shared/api/api.js ou no módulo de domínio e consulte docs/integracao e o código do backend valhala.core.stock.app quando o contrato estiver em dúvida.
+Confirme método, endpoint, parâmetros, forma da resposta e tratamento de erros. Reutilize authenticatedRequest, csrf.js e os mecanismos existentes de sessão, atualização, cookies e permissões de acordo com o fluxo.
+Em listagens remotas, use os padrões de useQueryResource e useListParams em src/shared/lib/hooks/usePagedQuery.js. Preserve a sincronização de filtros com a URL, o cancelamento de requisições e o tratamento de respostas fora de ordem onde forem relevantes.
+Mantenha as alterações no consumidor web. Se houver dependência de uma mudança no servidor, indique o contrato e o comportamento observado no backend.
+Valide com os testes de integração ou unitários pertinentes e informe qual contrato foi confirmado e como.
+"""

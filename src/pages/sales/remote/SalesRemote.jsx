@@ -178,7 +178,7 @@ export function SalesList({kind='pedidos'}){
    </div>}
   </section>
   <Feedback query={query}/>
-  <DataTable compactColumns={compactColumns} caption={filterTitle} pageSize={params.tamanho} columns={cols} rows={rows}
+  <DataTable mobileCards={kind === 'sessoes'} compactColumns={compactColumns} caption={filterTitle} pageSize={params.tamanho} columns={cols} rows={rows}
    paginationControls={<PageSizeControl value={params.tamanho} onChange={tamanho => update({ tamanho })} />}
    emptyText="Nenhum registro nesta consulta." remote={pagination}/>
   {detailId&&(kind==='auditoria'?<CashAuditDetail event={selected} onClose={closeDetail}/>:

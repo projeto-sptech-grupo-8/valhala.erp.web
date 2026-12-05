@@ -84,6 +84,59 @@ test('catálogo consulta uma página, filtra e ordena no servidor sem baixar rec
   await expect(page.getByRole('button', { name: 'Exportar', exact: true })).toBeVisible()
 })
 
+test('prévia pública mantém Entrar e as quatro abas disponíveis no celular', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Entrar', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Ver prévia das telas', exact: true }).click()
+
+  const tabs = page.getByRole('tablist')
+  await expect(tabs.getByRole('tab')).toHaveCount(4)
+  await expect(tabs.getByRole('tab', { name: 'Reposição', exact: true })).toBeInViewport()
+  await expect(tabs.getByRole('tab', { name: 'Financeiro', exact: true })).toBeInViewport()
+  expect(await tabs.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.getByRole('main').locator('header').getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Bem-vindo de volta' })).toBeVisible()
+})
+
+test('produtos mantêm as ações em 1440px e exibem detalhes sem rolagem lateral no celular', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#/produtos')
+  const table = page.getByRole('table', { name: 'Lista de produtos' })
+  const options = table.getByRole('button', { name: 'Ações de Morango', exact: true })
+  await expect(options).toBeInViewport()
+  expect(await table.evaluate(el => el.parentElement.scrollWidth <= el.parentElement.clientWidth)).toBe(true)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(table.getByRole('cell', { name: 'MOR', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Mostrar todas as colunas', exact: true }).click()
+  await expect(table.getByRole('cell', { name: 'MOR', exact: true })).toBeVisible()
+  expect(await table.evaluate(el => el.parentElement.scrollWidth <= el.parentElement.clientWidth)).toBe(true)
+  await options.click()
+  await expect(page.getByRole('menuitem', { name: 'Ver detalhes', exact: true })).toBeVisible()
+})
+
+test('estoque exibe validades e detalhes de reposição em cartões no celular', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const allColumns = page.getByRole('button', { name: 'Mostrar todas as colunas', exact: true })
+
+  await page.goto('/#/validades')
+  const lots = page.getByRole('table', { name: 'Lotes por validade' })
+  await expect(lots.getByText('17/11/2026', { exact: true })).toBeVisible()
+  await allColumns.click()
+  await expect(lots.getByRole('cell', { name: 'L-01', exact: true })).toBeVisible()
+  expect(await lots.evaluate(el => el.parentElement.scrollWidth <= el.parentElement.clientWidth)).toBe(true)
+
+  await page.goto('/#/reposicao')
+  const alerts = page.getByRole('table', { name: 'Alertas prioritários de reposição' })
+  await expect(alerts.getByText('Crítico', { exact: true })).toBeVisible()
+  await allColumns.click()
+  await expect(alerts.getByText('Falta para o mínimo', { exact: true }).last()).toBeVisible()
+  expect(await alerts.evaluate(el => el.parentElement.scrollWidth <= el.parentElement.clientWidth)).toBe(true)
+})
+
 test('histórico acessa páginas além de 300 e mantém filtros e unidade da API', async ({ page }) => {
   const calls = await setup(page)
   await page.goto('/#/movimentacoes?pagina=16&tipo=PERDA&dataInicial=2026-01-01&dataFinal=2026-11-13')
@@ -148,7 +201,7 @@ test('categorias navegam pelo ID e consulta preserva paginação', async ({ page
   await expect(filter.getByRole('combobox', { name: 'Itens por página' })).toHaveCount(0)
   await pageSize.selectOption('50')
   await expect.poll(() => calls.filter(c => c.path === '/categorias').at(-1)?.query.tamanho).toBe('50')
-  await page.getByRole('button', { name: 'Ver Produto', exact: true }).click()
+  await page.getByRole('button', { name: 'Ver produtos', exact: true }).click()
   await expect(page).toHaveURL(/categoriaId=1/)
   await expect.poll(() => calls.filter(c => c.path === '/produtos').at(-1)?.query.categoriaId).toBe('1')
 })
@@ -1137,7 +1190,7 @@ test('configurações ficam no menu lateral e conta contém apenas aparência', 
   await page.goto('/#/notificacoes')
   await expect(page).toHaveURL(/#\/geral$/)
   await expect(sections.getByRole('link', { name: 'Notificações', exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Teste — aparência', exact: true }).click()
+  await page.getByRole('button', { name: 'Teste — menu da conta e aparência', exact: true }).click()
   const appearance = page.getByRole('region', { name: 'Opções de Aparência', exact: true })
   await expect(appearance).toBeVisible()
   await expect(appearance.getByRole('link')).toHaveCount(0)

@@ -57,6 +57,7 @@ const ESTILO_POR_MOTIVO = {
   'Consumo interno': { color: TONE_COLOR.ok, accent: 'green', Icon: CupSoda },
 }
 const pct = (n, d = 0) => n == null ? '—' : `${n.toFixed(d).replace('.', ',')}%`
+const saleCount = count => `${fmtNum(count)} ${count === 1 ? 'venda' : 'vendas'}`
 const HEATMAP_DIRECTIONS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
 const DIAS_POR_EXTENSO = {
   Seg: 'Segunda-feira', Ter: 'Terça-feira', Qua: 'Quarta-feira', Qui: 'Quinta-feira',
@@ -284,10 +285,8 @@ function ABC({ data, exportar, unidade, dias }) {
                   <XAxis dataKey="pos" type="number" domain={[0, 'dataMax']} allowDecimals={false} minTickGap={20}
                     tickFormatter={valor => valor === 0 ? '' : valor} tick={axisTick} axisLine={false} tickLine={false} tickMargin={8} />
                   <YAxis domain={[0, 100]} ticks={[0, 25, 50, 100]} tick={axisTick} axisLine={false} tickLine={false} tickFormatter={v => pct(v)} width={44} />
-                  <ReferenceLine y={80} stroke="var(--red)" strokeDasharray="5 4"
-                    label={{ value: '80%', position: 'insideBottomRight', fill: 'var(--red)', fontSize: 11, fontWeight: 650 }} />
-                  <ReferenceLine y={95} stroke="var(--gold2)" strokeDasharray="5 4"
-                    label={{ value: '95%', position: 'insideBottomRight', fill: 'var(--gold2)', fontSize: 11, fontWeight: 650 }} />
+                  <ReferenceLine y={80} stroke="var(--red)" strokeDasharray="5 4" />
+                  <ReferenceLine y={95} stroke="var(--gold2)" strokeDasharray="5 4" />
                   <Tooltip content={<TooltipABC />} cursor={{ stroke: 'var(--accent-line)', strokeDasharray: '4 4' }} />
                   <Area type="linear" dataKey="acumulado" name="Faturamento acumulado" stroke="var(--series-1)" strokeWidth={2.5}
                     fill="url(#reports-abc-fill)" dot={rows.length <= 40 && <PontoABC r={4} />} activeDot={<PontoABC r={6} />} isAnimationActive={false} />
@@ -298,6 +297,8 @@ function ABC({ data, exportar, unidade, dias }) {
                 {Object.entries(PRIORIDADES_ABC).map(([classe, { tone }]) => (
                   <li key={classe}><i style={{ background: TONE_COLOR[tone] }} aria-hidden="true" />Classe {classe}</li>
                 ))}
+                <li><i className={s.abcThreshold} style={{ color: 'var(--red)' }} aria-hidden="true" />Limite de 80%</li>
+                <li><i className={s.abcThreshold} style={{ color: 'var(--gold2)' }} aria-hidden="true" />Limite de 95%</li>
               </ul>
             </figure>
             <section className={s.ranking} aria-label="Maiores faturamentos">
@@ -568,9 +569,9 @@ function Horarios({ data, dias, receita, unidade, onRefresh }) {
   const temVendas = pico.tickets > 0
   const receitaDoDia = ({ dia }) => g[WEEKDAYS.indexOf(dia)].reduce((total, celula) => total + celula.receita, 0)
   const cards = [
-    { label: 'Horário de pico', Icon: AlarmClock, accent: 'gold', total: pico.receita, detalhe: `${pico.dia} ${pico.hora}h · ${pico.tickets} vendas` },
-    { label: 'Dia com mais vendas', Icon: CalendarArrowUp, accent: 'green', total: receitaDoDia(melhorDia), detalhe: `${melhorDia.dia} · ${melhorDia.tickets} vendas` },
-    { label: 'Dia com menos vendas', Icon: CalendarArrowDown, accent: 'red', total: receitaDoDia(piorDia), detalhe: `${piorDia.dia} · ${piorDia.tickets} vendas` },
+    { label: 'Horário de pico', Icon: AlarmClock, accent: 'gold', total: pico.receita, detalhe: `${pico.dia} ${pico.hora}h · ${saleCount(pico.tickets)}` },
+    { label: 'Dia com mais vendas', Icon: CalendarArrowUp, accent: 'green', total: receitaDoDia(melhorDia), detalhe: `${melhorDia.dia} · ${saleCount(melhorDia.tickets)}` },
+    { label: 'Dia com menos vendas', Icon: CalendarArrowDown, accent: 'red', total: receitaDoDia(piorDia), detalhe: `${piorDia.dia} · ${saleCount(piorDia.tickets)}` },
   ]
   const isPico = (ri, ci) => picos.some(p => p.tickets > 0 && p.ri === ri && p.ci === ci)
   const colunaHover = horas.indexOf(hover?.hora)
@@ -676,7 +677,7 @@ function Canais({ data, unidade }) {
         return {
           label: canal, Icon, accent, value: fmtBRL(row?.faturamento), percent: pct(share, 1),
           percentLabel: 'do faturamento',
-          description: vendas ? `${vendas} vendas · ${fmtBRL(row.ticket)} em média por venda${featured ? ' · Maior valor médio' : ''}` : '0 vendas',
+          description: vendas ? `${saleCount(vendas)} · ${fmtBRL(row.ticket)} em média por venda${featured ? ' · Maior valor médio' : ''}` : '0 vendas',
           featured,
         }
       })} />

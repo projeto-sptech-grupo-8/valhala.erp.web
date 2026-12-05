@@ -70,7 +70,7 @@ export default function Site({ go }) {
         >
           <span /><span /><span />
         </button>
-        <nav>
+        <nav aria-label="Menu principal">
           <button onClick={() => scroll('solucao')}>A solução</button>
           <button onClick={() => scroll('recursos')}>Recursos</button>
           <button onClick={() => scroll('como-funciona')}>Como funciona</button>
@@ -94,7 +94,7 @@ export default function Site({ go }) {
               experiência simples, precisa e feita para quem precisa decidir rápido.
             </p>
             <div className={s.heroActions}>
-              <Button variant="primary" size="lg" onClick={() => go('demo')}>Conhecer a Valhalla</Button>
+              <Button variant="primary" size="lg" onClick={() => go('demo')}>Ver prévia das telas</Button>
               <Button onClick={() => scroll('como-funciona')}>Veja como funciona</Button>
             </div>
           </div>
@@ -103,7 +103,6 @@ export default function Site({ go }) {
           <div className={s.heroPanel}>
             <div className={s.panelHead}>
               <span>Painel geral</span>
-              <span className={s.liveTag} />
             </div>
             {metrics.map((m) => (
               <div key={m.label} className={s.metric}>
@@ -200,7 +199,7 @@ export default function Site({ go }) {
           </div>
           <div className={s.howGrid}>
             {[
-              ['Configure', 'Cadastre produtos, categorias e drinks em minutos.'],
+              ['Configure', 'Cadastre produtos, categorias e coquetéis em minutos.'],
               ['Opere', 'Venda, receba e movimente o estoque — tudo sem sair do painel.'],
               ['Decida', 'Visualize indicadores reais e transforme a rotina em melhores resultados.'],
             ].map(([verb, desc]) => (
@@ -243,18 +242,18 @@ export default function Site({ go }) {
           <img src="/valhalla-logo.png" alt="Valhalla" width="96" height="64" />
           <p>Gestão completa para adegas e negócios que querem crescer com controle.</p>
         </div>
-        <nav>
+        <nav aria-label="Produto">
           <b>Produto</b>
           <button onClick={() => scroll('solucao')}>A solução</button>
           <button onClick={() => scroll('recursos')}>Recursos</button>
           <button onClick={() => scroll('como-funciona')}>Como funciona</button>
         </nav>
-        <nav>
+        <nav aria-label="Acesso">
           <b>Acesso</b>
           <button onClick={() => go('login')}>Entrar</button>
           <button onClick={() => go('demo')}>Demonstração</button>
         </nav>
-        <nav>
+        <nav aria-label="Contato">
           <b>Contato</b>
           <span>contato@valhalla.com.br</span>
           <span>São Paulo · Brasil</span>

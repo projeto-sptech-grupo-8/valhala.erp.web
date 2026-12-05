@@ -1,7 +1,7 @@
 import { TaxDocumentInput } from './TaxDocumentInput.jsx'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { Download, Eye, ReceiptText, SlidersHorizontal, ChevronDown } from 'lucide-react'
+import { Download, Eye, SlidersHorizontal, ChevronDown } from 'lucide-react'
 import { DataTable } from '@/shared/ui/data-table/DataTable.jsx'
 import { ActionMenu } from '@/entities/access/ui'
 import { useStore } from '@/entities/store'
@@ -90,8 +90,6 @@ function InvoiceTable({detail, selectDetail}){
     </section>
     {error&&<Notice title="Falha ao baixar XML">{error}</Notice>}
     {query.loading?<LoadingBlock label="Consultando o servidor…"/>:query.error?<ErrorBlock error={query.error} onRetry={query.reload}/>:<section className={'card '+s.panel}>
-      <h2 className={s.listTitle}><ReceiptText size={18} aria-hidden="true"/>Notas emitidas</h2>
-      {rows.some(row => row.ambiente === 'HOMOLOGACAO') && <Notice tone="info" title="Homologação · sem valor fiscal">As notas identificadas como Homologação pertencem ao ambiente de teste.</Notice>}
       <div className={s.invoiceTable}><DataTable caption="Notas emitidas" columns={columns} rows={rows}
         compactColumns={['numero', 'valorTotal', 'status', 'acoes']} pageSize={10}
         remote={{ page, total: query.data?.totalItens || 0, onPage: setPage }} emptyText={emptyMessage()} /></div>

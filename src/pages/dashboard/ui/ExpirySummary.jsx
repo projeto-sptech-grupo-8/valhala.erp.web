@@ -1,24 +1,26 @@
 import { CalendarClock, ChevronDown, ChevronRight, ChartPie } from 'lucide-react'
 import { ErrorBlock, LoadingBlock } from '@/shared/ui/feedback/ManagementFeedback.jsx'
 import { dashboardNumber } from '../model/dashboardPresentation.js'
+import { lotStatusAppearance } from '@/entities/inventory/ui/lotStatusAppearance.js'
 import { fmtBRL, fmtNum } from '@/shared/lib/format.js'
 import s from './DashboardPage.module.css'
 
 const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 })
 
 const bands = [
-  ['vencidos', 'Lotes vencidos', 'VENCIDO', 'var(--red)'],
-  ['vencemEm7Dias', 'Vencem em até 7 dias', 'VENCE_EM_7_DIAS', 'var(--gold2)'],
-  ['vencemEm30Dias', 'De 8 a 30 dias', 'VENCE_EM_30_DIAS', 'var(--gold2)'],
-  ['semValidade', 'Sem validade', 'SEM_VALIDADE', 'var(--dim)'],
+  ['vencidos', 'Lotes vencidos', 'VENCIDO'],
+  ['vencemEm7Dias', 'Vencem em até 7 dias', 'VENCE_EM_7_DIAS'],
+  ['vencemEm30Dias', 'De 8 a 30 dias', 'VENCE_EM_30_DIAS'],
+  ['semValidade', 'Sem validade', 'SEM_VALIDADE'],
 ]
 
 function ExpiryBand({ row, navigate }) {
-  const { label, situation, color, value } = row
+  const { label, situation, value } = row
+  const { Icon, color } = lotStatusAppearance[situation]
   return <button type="button" onClick={() => navigate('validades', { situacao: situation })}
     data-priority={value > 0 ? situation : undefined}
     style={{ '--expiry-band-color': value > 0 ? color : 'var(--dim)' }}>
-    <i aria-hidden="true" style={{ background: 'var(--expiry-band-color)' }} />
+    <Icon className={s.expiryIcon} size={16} aria-hidden="true" />
     <span>{label}</span>
     <strong>{value == null ? '—' : fmtNum(value)}</strong>
     <ChevronRight size={14} aria-hidden="true" />
@@ -48,10 +50,10 @@ export function ExpirySummary({ query, navigate }) {
   const laterLots = totalLots != null && coveredLots != null && totalLots >= coveredLots
     ? totalLots - coveredLots
     : null
-  const [expired, thisWeek, thisMonth, undated] = bands.map(([, label, situation, color], index) => ({ label, situation, color, value: bandCounts[index] }))
-  const later = { label: 'Validade acima de 30 dias', situation: 'VALIDO', color: 'var(--green)', value: laterLots }
+  const [expired, thisWeek, thisMonth, undated] = bands.map(([, label, situation], index) => ({ label, situation, value: bandCounts[index] }))
+  const later = { label: 'Validade acima de 30 dias', situation: 'VALIDO', value: laterLots }
   const distribution = [
-    { label: 'Exigem atenção', count: attentionLots, color: 'var(--gold)' },
+    { label: 'Exigem atenção', count: attentionLots, color: 'var(--gold)', patterned: true },
     { label: 'Acima de 30 dias', count: laterLots, color: 'var(--green)' },
     { label: 'Sem validade', count: bandCounts[3], color: 'var(--dim)' },
   ]
@@ -83,14 +85,14 @@ export function ExpirySummary({ query, navigate }) {
         {totalLots > 0 && laterLots != null && <details className={s.cardDisclosure}>
           <summary><ChartPie size={16} aria-hidden="true" /><span>Ver distribuição</span><ChevronDown size={15} aria-hidden="true" /></summary>
           <div className={s.expiryDistributionBar} aria-hidden="true">
-            {distribution.filter(group => group.count > 0).map(({ label, count, color }) => (
-              <span key={label} style={{ flexGrow: count, background: color }} />
+            {distribution.filter(group => group.count > 0).map(({ label, count, color, patterned }) => (
+              <span key={label} data-pattern={patterned || undefined} style={{ flexGrow: count, backgroundColor: color }} />
             ))}
           </div>
           <dl className={s.expiryDistributionLegend} aria-label="Distribuição dos lotes com saldo">
-            {distribution.map(({ label, count, color }) => (
+            {distribution.map(({ label, count, color, patterned }) => (
               <div key={label}>
-                <dt><i aria-hidden="true" style={{ background: color }} />{label}</dt>
+                <dt><i aria-hidden="true" data-pattern={patterned || undefined} style={{ backgroundColor: color }} />{label}</dt>
                 <dd>{percent.format(count / totalLots)}</dd>
               </div>
             ))}

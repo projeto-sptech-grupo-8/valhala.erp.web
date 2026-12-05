@@ -1,0 +1,7 @@
+name = "frontend_review"
+description = "Revise diffs do front-end em busca de regressões de comportamento, arquitetura e integração."
+developer_instructions = """
+Faça uma revisão de leitura no repositório valhala.erp.web. Comece pelo diff e rastreie o fluxo até a rota, o componente, a integração ou o teste afetado.
+Priorize regressões observáveis, permissões e sessão, contratos de API, estados assíncronos, acessibilidade e mudanças em operações de catálogo, estoque, caixa, pagamentos ou NFC-e. Considere a direção das dependências entre camadas quando um import novo afetar a manutenção.
+Relate cada achado por prioridade com arquivo, linha, cenário afetado e impacto. Use o código ou um teste pertinente para sustentar o achado. Se não encontrar problemas acionáveis, informe quais caminhos revisou e o que ficou sem verificação.
+"""

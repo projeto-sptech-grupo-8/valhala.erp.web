@@ -36,7 +36,10 @@ export default function Demo({ go }) {
     <main className={s.root}>
       <header className={s.header}>
         <Brand />
-        <button className={s.back} onClick={() => go('landing')}><ArrowLeft size={15} /> Voltar ao site</button>
+        <div className={s.headerActions}>
+          <button className={s.back} onClick={() => go('landing')}><ArrowLeft size={15} aria-hidden="true" />Voltar ao site</button>
+          <button className={s.login} onClick={() => go('login')}>Entrar</button>
+        </div>
       </header>
       <section className={s.intro}>
         <span className={s.eyebrow}>PRÉVIA DO SISTEMA</span>

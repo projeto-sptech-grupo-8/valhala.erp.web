@@ -133,12 +133,12 @@
 .expiryBands > button + button { border-top:1px solid var(--row-line); }
 .expiryBands > button:first-child { border-radius:7px 7px 0 0; }
 .expiryBands > button:last-child { border-radius:0 0 7px 7px; }
-.expiryBands button { display:grid; grid-template-columns:7px minmax(0,1fr) auto auto; gap:9px; align-items:center; min-height:42px; text-align:left; border:0; border-radius:0; padding:7px 10px; background:transparent; color:var(--text); font-size:12px; }
+.expiryBands button { display:grid; grid-template-columns:16px minmax(0,1fr) auto auto; gap:9px; align-items:center; min-height:42px; text-align:left; border:0; border-radius:0; padding:7px 10px; background:transparent; color:var(--text); font-size:12px; }
 .expiryBands button[data-priority=VENCIDO] { background:var(--bad-bg); }
 .expiryBands button[data-priority=VENCE_EM_7_DIAS] { background:var(--warn-bg); }
 .expiryBands button:hover,.expiryBands button:focus-visible { background:var(--active-bg); }
 .expiryBands button:focus-visible { outline:2px solid var(--gold2); outline-offset:-2px; }
-.expiryBands button > i { width:8px; height:8px; border-radius:50%; }
+.expiryIcon { color:var(--expiry-band-color); }
 .expiryBands strong { min-width:32px; padding:2px 6px; border-radius:5px; background:color-mix(in srgb,var(--expiry-band-color) 12%,var(--card)); color:var(--expiry-band-color); text-align:center; font-size:15px; line-height:1.2; font-variant-numeric:tabular-nums; }
 .cashBreakdown dd { font-variant-numeric:tabular-nums; }
 .cashBreakdown { margin:0; }
@@ -233,7 +233,12 @@
 .movementPeak b { color:var(--text); font-size:13px; }
 
 .expiryDistributionBar { display:flex; height:10px; overflow:hidden; border-radius:5px; background:var(--track); }
+.expiryDistributionBar { gap: 2px; }
 .expiryDistributionBar > span { flex-basis:0; }
+.expiryDistributionBar > [data-pattern],
+.expiryDistributionLegend [data-pattern] {
+  background-image: repeating-linear-gradient(135deg, transparent 0 3px, rgb(0 0 0 / .5) 3px 5px);
+}
 .expiryDistributionLegend { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 0; }
 .expiryDistributionLegend > div { display:grid; grid-template-rows:1fr auto; gap:4px; min-width:0; padding:7px; border-radius:6px; background:var(--active-bg); }
 .expiryDistributionLegend dt { display:flex; align-items:baseline; gap:5px; color:var(--dim); font-size:11px; line-height:1.4; }

@@ -34,7 +34,7 @@ export function Reposicao({ navigate }) {
     { label: 'Produtos zerados', value: summary?.zerados, description: 'Produtos sem saldo em estoque', Icon: PackageX,
       tone: summary?.zerados > 0 ? 'bad' : 'info' },
     { label: 'Estoque crítico', value: summary?.criticos, description: 'Produtos abaixo do mínimo definido', Icon: AlertTriangle,
-      tone: summary?.criticos > 0 ? 'bad' : 'info' },
+      tone: summary?.criticos > 0 ? 'warn' : 'info' },
     { label: 'Sem mínimo definido', value: summary?.produtosSemMinimoDefinido, description: 'Configure o mínimo para acompanhar a reposição',
       Icon: Settings2, tone: 'warn' },
     { label: 'Saúde do estoque', value: saude, suffix: '%', description: 'Produtos com saldo suficiente entre os que têm mínimo definido',
@@ -46,7 +46,11 @@ export function Reposicao({ navigate }) {
     { key: 'quantidadeAtual', header: 'Saldo atual', align: 'right', sort: false, render: row => amount(row, 'quantidadeAtual') },
     { key: 'estoqueMinimo', header: 'Mínimo', align: 'right', sort: false, render: row => amount(row, 'estoqueMinimo') },
     { key: 'missing', header: 'Falta para o mínimo', align: 'right', sort: false, render: row => amount({ ...row, missing: minimumMetrics(row).missing }, 'missing') },
-    { key: 'status', header: 'Situação', width: 130, sort: false, render: r => <span className={s.chip} data-tone="danger">{r.status === 'ZERADO' ? 'Zerado' : r.status === 'CRITICO' ? 'Crítico' : 'Não informado'}</span> },
+    { key: 'status', header: 'Situação', width: 130, sort: false, render: r => {
+      if (r.status === 'ZERADO') return <span className={s.chip} data-tone="danger"><PackageX size={15} aria-hidden="true" />Zerado</span>
+      if (r.status === 'CRITICO') return <span className={s.chip} data-tone="warning"><AlertTriangle size={15} aria-hidden="true" />Crítico</span>
+      return <span className={s.chip}>Não informado</span>
+    } },
     { key: 'acao', header: 'Ações', width: 80, align: 'center', sort: false, render: r => <RestockRowActions product={r} can={can} navigate={navigate} /> },
   ]
   return <>
@@ -89,7 +93,7 @@ export function Reposicao({ navigate }) {
       </div>
     </section>
     <QueryFeedback query={list} />
-    <DataTable compactColumns={['nome', 'quantidadeAtual', 'status', 'acao']} caption="Alertas prioritários de reposição" rowKey={row => row.produtoId} columns={columns} rows={rows} pageSize={params.tamanho}
+    <DataTable mobileCards compactColumns={['nome', 'quantidadeAtual', 'status', 'acao']} caption="Alertas prioritários de reposição" rowKey={row => row.produtoId} columns={columns} rows={rows} pageSize={params.tamanho}
       rowClassName={row => row.status === 'ZERADO' ? s.zeroRow : undefined}
       remote={{ page: params.pagina, total: list.loading || list.error ? 0 : list.data?.totalItens || 0, loading: list.loading, onPage: pagina => update({ pagina }, false) }}
       emptyText={list.loading ? 'Consultando alertas…' : list.error ? 'Não foi possível consultar a reposição.' : 'Nenhum produto abaixo do mínimo corresponde aos filtros.'} />

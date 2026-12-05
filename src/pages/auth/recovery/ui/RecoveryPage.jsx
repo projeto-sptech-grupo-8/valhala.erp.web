@@ -2,7 +2,7 @@ import Brand from '@/shared/ui/brand/Brand.jsx'
 import styles from './RecoveryPage.module.css'
 
 export default function Forgot({ go }) {
-  return <div className={styles.auth}>
+  return <main className={styles.auth}>
     <section className={styles.panel}><Brand /></section>
     <section className={styles.formSide}>
       <div className={styles.form}>
@@ -11,5 +11,5 @@ export default function Forgot({ go }) {
         <button type="button" className={'gold ' + styles.submit} onClick={() => go('login')}>Voltar ao login</button>
       </div>
     </section>
-  </div>
+  </main>
 }

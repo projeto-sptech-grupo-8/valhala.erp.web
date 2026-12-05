@@ -2457,7 +2457,8 @@ aside nav { overflow-x: hidden; }
 .app > aside footer .accountBtn.domainOn { background: var(--active-bg); }
 .app > aside footer .accountBtn.domainOpen { background: rgb(var(--ink) / .07); }
 .app.collapsed > aside footer .accountBtn { flex: none; justify-content: center; padding: 4px; }
-.logoutBtn { flex: none; }
+.logoutBtn { flex: none; display: inline-flex; gap: 5px; align-items: center; min-height: 36px; padding-inline: 5px; }
+.app.collapsed > aside footer .logoutLabel { display: none; }
 
 /* ═══ Seletor de tema ═══ */
 .themeSwitch {

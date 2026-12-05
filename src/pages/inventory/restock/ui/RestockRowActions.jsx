@@ -37,7 +37,7 @@ export function RestockRowActions({ product, can, navigate }) {
     }
   }
   return <>
-    <button ref={trigger} type="button" className={s.more} aria-label={`Ações de ${product.nome}`} aria-haspopup="menu" aria-expanded={!!position} onClick={open}><MoreHorizontal size={19} aria-hidden="true" /></button>
+    <button ref={trigger} type="button" className={s.more} aria-label={`Ações de ${product.nome}`} aria-haspopup="menu" aria-expanded={!!position} onClick={open}><MoreHorizontal size={16} aria-hidden="true" />Ações</button>
     {position && createPortal(<div ref={menu} role="menu" aria-label={`Opções de ${product.nome}`} className={s.menu} style={position} onKeyDown={keys}>
       <button role="menuitem" onClick={() => action(() => navigate('movimentacoes', { produtoId: product.produtoId }))}><History size={15} aria-hidden="true" />Ver histórico</button>
       {can('GERENCIAR_ESTOQUE') && <button role="menuitem" onClick={() => action(() => navigate('editar', { id: product.produtoId }))}><Pencil size={15} aria-hidden="true" />Editar produto e mínimo</button>}

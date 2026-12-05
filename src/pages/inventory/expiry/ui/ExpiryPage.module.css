@@ -4,6 +4,8 @@ tbody tr.expiredRow:hover > td { background: color-mix(in srgb, var(--red) 10%, 
 
 .product { display: grid; gap: 6px; }
 .product small { color: var(--dim); font-size: 12px; }
+.lotStatus { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; overflow-wrap: normal; }
+.lotStatus > svg { flex: none; }
 .bottom { grid-template-columns: minmax(0, 1fr) auto; }
 .notice { display: flex; align-items: start; gap: 10px; margin: 20px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; color: var(--dim); font-size: 12px; line-height: 1.7; }
 .notice svg { flex-shrink: 0; margin-top: 3px; color: var(--gold2); }

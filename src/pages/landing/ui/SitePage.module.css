@@ -124,15 +124,6 @@
   font: 600 13px/1 Cinzel;
 }
 
-.liveTag {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green);
-  display: block;
-  box-shadow: 0 0 6px rgba(127, 168, 107, .5);
-}
-
 .metric {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
@@ -145,9 +136,9 @@
   align-items: center;
   margin-bottom: 5px;
 }
-.metricLabel { font-size: 10px; color: var(--faint); }
-.trendGreen { font: 600 10px/1 Cinzel; color: var(--green); }
-.trendNeutral { font: 600 10px/1 Cinzel; color: var(--faint); }
+.metricLabel { font-size: 12px; color: var(--faint); }
+.trendGreen { font: 600 12px/1 Cinzel; color: var(--green); }
+.trendNeutral { font: 600 12px/1 Cinzel; color: var(--faint); }
 
 .metricValue {
   display: block;
@@ -175,7 +166,7 @@
 }
 .panelChart > span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--faint);
   margin-bottom: 8px;
 }
@@ -276,10 +267,10 @@
 }
 .boardStats small,
 .boardStats b { display: block; }
-.boardStats small { font-size: 9px; color: var(--faint); }
+.boardStats small { font-size: 12px; color: var(--faint); }
 .boardStats b { font: 600 19px Cinzel; margin-top: 6px; }
 
-.boardChart { font-size: 10px; color: var(--faint); }
+.boardChart { font-size: 12px; color: var(--faint); }
 .boardChart > span { display: block; margin-bottom: 8px; }
 
 /* ─── Recursos — bento grid assimétrico ─── */
@@ -468,7 +459,7 @@
   gap: 10px;
 }
 .footer nav b { font: 600 12px Cinzel; color: var(--gold2); margin-bottom: 4px; }
-.footer nav button { border: 0; padding: 0; color: var(--dim); font-size: 12px; text-align: left; }
+.footer nav button { border: 0; padding: 0; min-height: 32px; color: var(--dim); font-size: 14px; text-align: left; }
 .footer nav button:hover { color: var(--gold2); }
 .footer nav span { color: var(--dim); font-size: 12px; }
 
@@ -504,7 +495,8 @@
 @media (max-width: 640px) {
   .nav { height: 64px; padding-inline: 16px; }
   .logo img { height: 42px; }
-  .navLogin { display: none; }
+  .nav { gap: 10px; }
+  .navLogin { min-height: 40px; font-size: 14px; }
   .toggle {
     display: flex;
     flex-direction: column;
@@ -563,4 +555,6 @@
   .cta { padding: 80px 20px; }
   .ctaActions { flex-direction: column; align-items: center; }
   .footer { grid-template-columns: 1fr; padding: 45px 20px 20px; gap: 28px; }
+  .footer nav { gap: 4px; }
+  .footer nav button { min-height: 40px; }
 }

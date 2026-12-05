@@ -10,7 +10,7 @@ import { useListParams, useQueryResource } from '@/shared/lib/hooks/usePagedQuer
 import { MetricCard, MetricGrid } from '@/shared/ui/primitives/MetricCard.jsx'
 import { DataTable } from '@/shared/ui/data-table/DataTable.jsx'
 import { PageSizeControl } from '@/shared/ui/data-table/PageSizeControl.jsx'
-import { ToneBadge } from '@/shared/ui/primitives/ui.jsx'
+import { lotStatusAppearance, unknownLotStatusAppearance } from '@/entities/inventory/ui/lotStatusAppearance.js'
 import { ConfirmModal } from '@/shared/ui/feedback/ManagementFeedback.jsx'
 import { QueryFeedback } from '@/features/catalog/remote/RemoteControls.jsx'
 import { RecordAutocomplete } from '@/features/catalog/product-editor/ui/CategoryAutocomplete.jsx'
@@ -84,7 +84,10 @@ export function Validades({ setHeaderHelp }) {
     { key: 'produtoNome', header: 'Produto', sort: false, render: l => <div className={css.product}><b>{l.produtoNome}</b><small>{l.produtoSku}</small></div> },
     { key: 'codigo', header: 'Lote' },
     { key: 'validade', header: 'Validade', render: l => <div className={css.product}><b>{lotDate(l.validade)}</b><small>{lotDeadline(l.diasParaVencer)}</small></div> },
-    { key: 'situacao', header: 'Situação', sort: false, render: l => <ToneBadge {...(LOT_STATES[l.situacao] || { label: 'Não informada', tone: 'off' })} /> },
+    { key: 'situacao', header: 'Situação', sort: false, render: l => {
+      const { Icon, color } = lotStatusAppearance[l.situacao] || unknownLotStatusAppearance
+      return <span className={css.lotStatus} style={{ color }}><Icon size={15} aria-hidden="true" />{LOT_STATES[l.situacao]?.label || 'Não informada'}</span>
+    } },
     { key: 'quantidadeAtual', header: 'Saldo do lote', align: 'right', render: l => fmtNum(l.quantidadeAtual) + ' ' + l.unidadeEstoque },
     { key: 'valorCusto', header: 'Valor a custo', align: 'right', sort: false, render: l => l.valorCusto == null ? '—' : fmtBRL(l.valorCusto) },
     { key: 'acoes', header: 'Ações', sort: false, render: l => can('MOVIMENTAR_ESTOQUE') && l.situacao === 'VENCIDO' && Number(l.quantidadeAtual) > 0 ? <button type="button" className={css.dangerAction} disabled={busy} onClick={() => openLoss([l])}><Trash2 size={14} aria-hidden="true" />Registrar perda</button> : '—' },
@@ -106,7 +109,7 @@ export function Validades({ setHeaderHelp }) {
       <div className={ui.bottom + ' ' + css.bottom}><RecordAutocomplete kind="produtos" active={false} productType="PADRAO" label="Buscar produto" placeholder="Digite o nome ou código do produto" value={params.produtoId} onChange={produtoId => update({ produtoId })} /><div className={ui.field}><span>Ação</span><div className={ui.actions}><button type="button" title="Exportar os lotes desta página" disabled={!rows.length || busy} onClick={exportPage}><Download size={15} aria-hidden="true" />Exportar</button></div></div></div>
     </section>
     <QueryFeedback query={list} />
-    <DataTable compactColumns={['produtoNome', 'validade', 'situacao', 'acoes']} caption="Lotes por validade" columns={columns} rows={rows}
+    <DataTable mobileCards compactColumns={['produtoNome', 'validade', 'situacao', 'acoes']} caption="Lotes por validade" columns={columns} rows={rows}
       rowClassName={row => row.situacao === 'VENCIDO' ? css.expiredRow : undefined} pageSize={params.tamanho} paginationControls={<PageSizeControl value={params.tamanho} onChange={tamanho => update({ tamanho })} />} emptyText={list.loading ? 'Consultando lotes…' : list.error ? 'Consulta de lotes indisponível.' : 'Nenhum lote encontrado com estes filtros.'} remote={{ page: params.pagina, total: list.data?.totalItens || 0, loading: list.loading, sort: { key: sort, dir: params.direcao.toLowerCase() }, onPage: pagina => update({ pagina }, false), onSort: value => update({ ordenarPor: value.key, direcao: value.dir.toUpperCase() }) }} />
     {losses && <ConfirmModal title={losses.length === 1 ? 'Registrar perda do lote vencido?' : 'Registrar perda dos lotes vencidos desta página?'} confirmLabel="Registrar perda" danger busy={busy} disabled={uncertain || !losses.length} onClose={() => setLosses(null)} onConfirm={confirmLoss}>
       <p>A baixa será feita nos lotes específicos abaixo, nas unidades-base informadas. Esta operação altera o saldo e registra movimentações no servidor.</p><ul className={css.lossList}>{losses.map(l => <li key={l.id}><b>{l.produtoNome} · {l.codigo}</b><span>{fmtNum(l.quantidadeAtual)} {l.unidadeEstoque} · validade {lotDate(l.validade)}</span></li>)}</ul>

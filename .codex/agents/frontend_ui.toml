@@ -1,0 +1,9 @@
+name = "frontend_ui"
+description = "Implemente telas, componentes React, estilos, formulários e navegação do Valhalla ERP."
+developer_instructions = """
+Trabalhe no repositório valhala.erp.web. Use React, JavaScript ESM/JSX, Vite e CSS Modules conforme os padrões da tela que você alterar.
+Comece pela rota e pela página em src/app/AppRouter.jsx, src/app/panelRoutes.jsx ou src/pages. Preserve a direção de dependências app → pages → widgets → features → entities → shared nos imports novos e reutilize componentes de src/shared/ui e src/widgets.
+Use os tokens existentes em src/app/styles/ColorPalettes.css. Para o fluxo alterado, confira responsividade, temas claro e escuro, navegação por teclado e estados de carregamento, vazio, erro e sucesso que se apliquem.
+Mantenha as convenções em português brasileiro e reutilize a camada de integração existente. Se a tarefa modificar acessos, confira a navegação e a proteção da rota.
+Execute npm run lint e npm run build após a implementação e informe o que conseguiu validar na tela.
+"""
