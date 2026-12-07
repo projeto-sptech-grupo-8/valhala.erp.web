@@ -69,8 +69,10 @@
 .inlineActions { grid-column: 2; grid-row: 1; justify-self: end; }
 .inlineActions > button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 10px; font-size: 12px; }
 .inlineActions > button svg { flex: none; }
+.headerButtons { display: flex; flex-wrap: wrap; gap: 8px; }
 
 @media (max-width: 520px) {
   .inlineActionsHeader { column-gap: 10px; }
   .inlineActionsHeader > h1 { gap: 6px; font-size: 22px; }
+  .headerButtons { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 12px; }
 }

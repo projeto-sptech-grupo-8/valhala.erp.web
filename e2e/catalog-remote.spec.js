@@ -1901,6 +1901,39 @@ test('operador sem permissão de configurar não cadastra caixas na abertura', a
  await expect(page.getByRole('option',{name:'+ Cadastrar novo caixa',exact:true})).toHaveCount(0)
  await expect(page.getByRole('button',{name:'Abrir turno',exact:true})).toBeDisabled()
 })
+test('caixa recém-aberto oferece atalho para a visão geral do turno', async ({ page }) => {
+ await setup(page)
+ const session = { id: 'turn', caixaId: 'box', caixaNome: 'Principal', status: 'ABERTA', resumoAtual: { totalVendas: 0, dinheiroEsperado: 100 } }
+ let opened = false
+ await page.route('http://localhost:8080/caixa/**', route => {
+  const request = route.request()
+  const path = new URL(request.url()).pathname
+  const ok = json => route.fulfill({ headers: feedbackHeaders, json })
+  if (path === '/caixa/sessoes/atual') return opened ? ok(session) : route.fulfill({ status: 204, headers: feedbackHeaders })
+  if (path === '/caixa/caixas') return ok(envelope([{ id: 'box', nome: 'Principal', emUso: false, ativo: true }]))
+  if (path === '/caixa/sessoes' && request.method() === 'POST') {
+   opened = true
+   return ok(session)
+  }
+  return ok(envelope([]))
+ })
+ await page.goto('/#/caixa')
+ const fullscreen = page.getByRole('button', { name: 'Tela cheia', exact: true })
+ const overview = fullscreen.locator('..').getByRole('button', { name: 'Ver visão geral', exact: true })
+ const fund = page.getByLabel('Fundo de troco', { exact: true })
+ await expect(fund).toBeVisible()
+ await expect(overview).toHaveCount(0)
+ await fund.fill('100')
+ await page.getByRole('button', { name: 'Abrir turno', exact: true }).click()
+ await expect(overview).toBeVisible()
+ await page.setViewportSize({ width: 390, height: 844 })
+ await expect(overview).toBeInViewport()
+ await overview.click()
+ await expect(page).toHaveURL(/#\/dashboard\?aba=caixa$/)
+ await expect(page.getByRole('navigation', { name: 'Módulos da visão geral' }).getByRole('link', { name: 'Caixa', exact: true })).toHaveAttribute('aria-current', 'page')
+ await expect(page.getByRole('region', { name: 'Indicadores da operação' })).toBeVisible()
+})
+
 test('caixa aberto volta ao catálogo visual e atualiza quantidades pelo servidor', async ({ page }) => {
  const calls=await setup(page)
  const session={id:'turn',caixaId:'box',caixaNome:'Principal',operadorNome:'Teste',abertaEm:'2026-11-15T18:00:00',resumoAtual:{totalVendas:0,dinheiroEsperado:100}}
