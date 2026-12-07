@@ -27,15 +27,17 @@ import { useCatalogMetrics } from '@/features/catalog/remote/useCatalogMetrics.j
 
 const sorts = { nome: 'name', sku: 'sku', precoVenda: 'price', precoCusto: 'cost' }
 const productTypes = [['', 'Todos'], ['PADRAO', 'Padrão'], ['DRINK', 'Drinks']]
-const productStatuses = [['', 'Todos'], ['true', 'Ativos'], ['false', 'Inativos']]
+const productStatuses = [['true', 'Ativos'], ['false', 'Inativos'], ['', 'Todos']]
 
-function ProductFilterButtons({ label, value, options, onChange }) {
+function ProductFilterButtons({ label, value, options, onChange, countsQuery }) {
   return <div className={ui.field}>
     <span>{label}</span>
-    <div className={access.segFilter + ' ' + ui.productSegments} role="group" aria-label={label}>
+    <div className={access.segFilter + ' ' + (countsQuery ? access.statusSegments : ui.productSegments)} role="group" aria-label={label}>
       {options.map(([id, text]) => (
         <button key={id} type="button" className={value === id ? access.segFilterOn : undefined}
-          aria-pressed={value === id} onClick={() => onChange(id)}>{text}</button>
+          aria-pressed={value === id} onClick={() => onChange(id)}>
+          {text}{countsQuery && <small>{countsQuery.loading ? '…' : countsQuery.data?.[id] ?? '—'}</small>}
+        </button>
       ))}
     </div>
   </div>
@@ -55,9 +57,18 @@ export function Products({ navigate }) {
   const request = { busca: params.busca, categoriaId: params.categoriaId, tipo: params.tipo, ativo: params.ativo,
     pagina: params.pagina, tamanho: params.tamanho, ordenarPor: sorts[params.ordenarPor] ? params.ordenarPor : 'nome', direcao: params.direcao }
   const query = useQueryResource(signal => api.produtos.pagina(request, signal), [request])
+  const statusCounts = useQueryResource(async signal => {
+    const [active, inactive] = await Promise.all([
+      api.produtos.pagina({ ativo: true, tamanho: 1 }, signal),
+      api.produtos.pagina({ ativo: false, tamanho: 1 }, signal),
+    ])
+    const total = Number.isInteger(active.totalItens) && Number.isInteger(inactive.totalItens)
+      ? active.totalItens + inactive.totalItens : undefined
+    return { true: active.totalItens, false: inactive.totalItens, '': total }
+  }, [])
   const rows = query.loading || query.error ? [] : query.data?.itens || []
   const metrics = useCatalogMetrics(rows, { giro: showTurnover, margem: showMargin, enabled: !query.loading && !query.error, revision: metricRevision })
-  function refresh() { setMetricRevision(value => value + 1); query.reload() }
+  function refresh() { setMetricRevision(value => value + 1); query.reload(); statusCounts.reload() }
   const toast = useToast()
   const [exporting, setExporting] = useState(false)
   async function exportRows(items) {
@@ -118,7 +129,7 @@ export function Products({ navigate }) {
       <div id="product-filter-fields" hidden={!filtersOpen}>
         <div className={ui.productFilters}>
           <ProductFilterButtons label="Tipo" value={params.tipo || ''} options={productTypes} onChange={tipo => update({ tipo })} />
-          <ProductFilterButtons label="Status" value={params.ativo ?? ''} options={productStatuses} onChange={ativo => update({ ativo })} />
+          <ProductFilterButtons label="Status" value={params.ativo ?? ''} options={productStatuses} countsQuery={statusCounts} onChange={ativo => update({ ativo })} />
         </div>
       </div>
       <div className={ui.productSearch}>
@@ -142,7 +153,7 @@ export function Products({ navigate }) {
       selectable={!query.loading && !query.error} bulkActions={selected => <button disabled={exporting} onClick={() => exportRows(selected)}>Exportar selecionados desta página</button>}
       emptyText={query.loading ? 'Carregando produtos…' : query.error ? 'Não foi possível carregar esta consulta.' : 'Nenhum produto encontrado com estes filtros.'} />
     </div>
-    {importOpen && can('MOVIMENTAR_ESTOQUE') && <ImportProductsModal navigate={navigate} onClose={() => { setImportOpen(false); update({ importar: '' }, false); query.reload() }} />}
+    {importOpen && can('MOVIMENTAR_ESTOQUE') && <ImportProductsModal navigate={navigate} onClose={() => { setImportOpen(false); update({ importar: '' }, false); refresh() }} />}
     {detail && <ProductDetail key={detail} id={detail} onClose={() => setDetail(null)} navigate={navigate} />}
     {statusProduct && can('GERENCIAR_ESTOQUE') && <ProductStatusModal product={statusProduct}
       onClose={() => setStatusProduct(null)} onSaved={() => {

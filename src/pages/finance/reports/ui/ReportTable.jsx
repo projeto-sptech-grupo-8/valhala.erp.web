@@ -14,20 +14,24 @@ function normalizarBusca(texto) {
 }
 
 function ReportFilter({ id, filter, value, onChange }) {
-  const { label, allLabel, options, segmented } = filter
+  const { label, allLabel, options, segmented, counts } = filter
 
   return (
-    <div className={s.tableFilterField}>
+    <div className={s.tableFilterField} data-counted-filter={counts ? true : undefined}>
       {segmented ? (
         <>
           <span id={id}>{label}</span>
-          <div className={`${access.segFilter} ${s.tableFilterButtons}`} role="group" aria-labelledby={id}>
-            <button type="button" className={!value ? access.segFilterOn : undefined} aria-pressed={!value} onClick={() => onChange('')}>{allLabel}</button>
-            {options.map(option => (
-              <button key={option.value} type="button" data-tone={option.tone} aria-pressed={value === option.value} onClick={() => onChange(option.value)}>
-                {option.label}
-              </button>
-            ))}
+          <div className={`${access.segFilter} ${counts ? access.statusSegments : s.tableFilterButtons}`} role="group" aria-labelledby={id}>
+            {[{ value: '', label: allLabel }, ...options].map(option => {
+              const active = value === option.value
+              return (
+                <button key={option.value} type="button" data-tone={option.tone}
+                  className={active && (counts || !option.value) ? access.segFilterOn : undefined}
+                  aria-pressed={active} onClick={() => onChange(option.value)}>
+                  {option.label}{counts && <small>{counts[option.value]}</small>}
+                </button>
+              )
+            })}
           </div>
         </>
       ) : (

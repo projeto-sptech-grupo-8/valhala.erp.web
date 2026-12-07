@@ -10,10 +10,13 @@ import { useListParams, useQueryResource } from '@/shared/lib/hooks/usePagedQuer
 import { DataTable } from '@/shared/ui/data-table/DataTable.jsx'
 import { PageSizeControl } from '@/shared/ui/data-table/PageSizeControl.jsx'
 import { SearchInput, QueryFeedback } from '@/features/catalog/remote/RemoteControls.jsx'
+import access from '@/entities/access/ui/access.module.css'
 import ui from '@/pages/catalog/products/ui/ProductsPage.module.css'
 import { CategoryRowActions } from './CategoryRowActions.jsx'
 import { Plus, SlidersHorizontal, ChevronDown, CircleAlert, CheckCircle2, CirclePause, Tag } from 'lucide-react'
 import a from '@/pages/catalog/categories/ui/CategoriesPage.module.css'
+
+const categoryStatuses = [['true', 'Ativas'], ['false', 'Inativas'], ['', 'Todas']]
 
 export function Cards({ navigate }) {
   const { can, invalidateCatalog } = useStore()
@@ -41,7 +44,16 @@ export function Cards({ navigate }) {
       </FilterHeader>
       <div id="category-filter-fields" className={a.filterRow} hidden={!filtersOpen}>
         <label className={ui.field}>Buscar nome<SearchInput label="Buscar categoria" placeholder="Ex.: Cervejas, destilados ou frutas" value={params.busca} onChange={busca => update({ busca })} /></label>
-        <label className={ui.field}>Status<select aria-label="Status" value={params.ativo || ''} onChange={e => update({ ativo: e.target.value })}><option value="">Todas as categorias</option><option value="true">Ativas</option><option value="false">Inativas</option></select></label>
+        <div className={ui.field}>
+          <span>Status</span>
+          <div className={access.segFilter + ' ' + access.statusSegments} role="group" aria-label="Status">
+            {categoryStatuses.map(([value, label]) => {
+              const selected = (params.ativo ?? '') === value
+              return <button key={value} type="button" className={selected ? access.segFilterOn : undefined}
+                aria-pressed={selected} onClick={() => update({ ativo: value })}>{label}</button>
+            })}
+          </div>
+        </div>
       </div>
     </section>
     <QueryFeedback query={query} />

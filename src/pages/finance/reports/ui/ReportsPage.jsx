@@ -474,8 +474,12 @@ function Ruptura({ data, dias, receita, exportar, unidade }) {
   ]
   const filtros = [
     {
-      key: 'tone', label: 'Situação', allLabel: 'Todas as situações',
+      key: 'tone', label: 'Situação', allLabel: 'Todas as situações', segmented: true,
       options: Object.entries(SITUACAO_RUPTURA).map(([value, label]) => ({ value, label })),
+      counts: rows.reduce((counts, { tone }) => {
+        counts[tone]++
+        return counts
+      }, { '': rows.length, ok: 0, warn: 0, bad: 0 }),
     },
   ]
   return (

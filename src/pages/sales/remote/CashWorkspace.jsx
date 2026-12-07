@@ -1,6 +1,6 @@
 import { reconcileComandaSlots } from '@/entities/sales/model/comandaSlots.js'
 import { useEffect, useRef, useState } from 'react'
-import { Package, Wine, Search, Plus, ChevronLeft, ChevronRight, Receipt, ShoppingBasket, TriangleAlert } from 'lucide-react'
+import { Package, Wine, Search, Plus, ChevronLeft, ChevronRight, Receipt, ShoppingBasket, TriangleAlert, LayoutGrid } from 'lucide-react'
 import { useStore } from '@/entities/store'
 import { api } from '@/shared/api/api.js'
 import { PageSizeControl } from '@/shared/ui/data-table/PageSizeControl.jsx'
@@ -128,8 +128,8 @@ export function CashWorkspace({sessionId,selectedId,onSelect,creationRevision,ca
   </div>
   <article className={s.catalog} data-mobile-hidden={mobile!=='products'}>
    <header><h2><ShoppingBasket size={21} aria-hidden="true"/>Selecione os itens</h2><p>Clique em um produto ou drink para adicionar ao pedido.</p></header>
-   <div className={s.filters}><label className={s.search}><span>Buscar nome ou SKU</span><div><Search size={17} aria-hidden="true"/><input ref={searchRef} type="search" aria-label="Buscar produto ou SKU" value={search} placeholder="Ex.: Cerveja, caipirinha ou SKU" onChange={e=>setSearch(e.target.value)} onKeyDown={searchKey}/></div></label><RecordAutocomplete kind={stockAccess ? 'categorias' : 'categoriasVenda'} label="Categoria" required={false} value={category} onChange={id=>{setCategory(id);setPage(0)}} placeholder="Todas as categorias"/></div>
-   <div className={s.types} aria-label="Tipos de produto">{[['','Todos'],['PADRAO','Produtos'],['DRINK','Drinks']].map(([value,label])=><button key={value} aria-pressed={type===value} onClick={()=>{setType(value);setPage(0)}}>{value==='DRINK'?<Wine size={15} aria-hidden="true"/>:<Package size={15} aria-hidden="true"/>}{label}</button>)}{category&&<button onClick={()=>{setCategory('');setPage(0)}}>Limpar categoria</button>}</div>
+   <div className={s.filters}><label className={s.search}><span>Buscar nome</span><div><Search size={17} aria-hidden="true"/><input ref={searchRef} type="search" value={search} placeholder="Ex.: Cerveja, caipirinha ou SKU" onChange={e=>setSearch(e.target.value)} onKeyDown={searchKey}/></div></label><RecordAutocomplete kind={stockAccess ? 'categorias' : 'categoriasVenda'} label="Categoria" required={false} value={category} onChange={id=>{setCategory(id);setPage(0)}} placeholder="Todas as categorias"/></div>
+   <div className={s.types} aria-label="Tipos de produto">{[['','Todos',LayoutGrid],['PADRAO','Produtos',Package],['DRINK','Drinks',Wine]].map(([value,label,Icon])=><button key={value} aria-pressed={type===value} onClick={()=>{setType(value);setPage(0)}}><Icon size={15} aria-hidden="true"/>{label}</button>)}{category&&<button onClick={()=>{setCategory('');setPage(0)}}>Limpar categoria</button>}</div>
    {catalogInitialLoading ? <LoadingBlock label="Carregando produtos…" /> : catalog.error ? <ErrorBlock error={catalog.error} onRetry={reloadCatalog} /> : !rows.length ? <p className={s.empty}>Nenhum item encontrado. Tente outro nome ou categoria.</p> : (
     <div className={s.products}>
      {rows.map(product => {
