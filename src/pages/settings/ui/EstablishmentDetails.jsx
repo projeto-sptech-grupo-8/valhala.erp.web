@@ -14,6 +14,8 @@ const fields = [
   { key: 'endereco', label: 'Endereço', placeholder: 'Ex.: Rua das Flores, 123', maxLength: 150, autoComplete: 'street-address', wide: true },
 ]
 
+const displayCnpj = value => value.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')
+
 function EstablishmentForm({ data, canEdit }) {
   const id = useId()
   const toast = useToast()
@@ -55,13 +57,15 @@ function EstablishmentForm({ data, canEdit }) {
         {fields.map(({ key, label, placeholder, wide, required, ...inputProps }) => {
           const fieldError = error?.fieldErrors?.[key]
           const errorId = `${id}-${key}-error`
+          const savedValue = saved[key] ?? ''
+          const initialValue = key === 'cnpj' ? displayCnpj(savedValue) : savedValue
           return (
             <label key={key} className={wide ? styles.wideField : undefined}>
               <span>{label}</span>
               <input
                 {...inputProps}
                 name={key}
-                value={draft[key] ?? saved[key] ?? ''}
+                value={draft[key] ?? initialValue}
                 readOnly={!canEdit}
                 required={canEdit && required}
                 placeholder={canEdit ? placeholder : 'Não informado'}

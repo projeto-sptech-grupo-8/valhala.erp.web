@@ -1,5 +1,5 @@
 import { Notice } from '@/shared/ui/feedback/ManagementFeedback.jsx'
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import Brand from '@/shared/ui/brand/Brand.jsx'
 import { api } from '@/shared/api/api.js'
@@ -48,11 +48,11 @@ export default function Login({ go, onSuccess }) {
   }
 
   return (
-    <div className={styles.auth}>
+    <main className={styles.auth}>
       <section className={styles.panel}>
         <Brand />
         <div className={styles.headline}>
-          <h1>{'Brinde com honra.\nSirva com fartura.'}</h1>
+          <p className={styles.slogan}>{'Brinde com honra.\nSirva com fartura.'}</p>
           <p>Controle estoque, vendas e financeiro em um único lugar.</p>
         </div>
         <ul className={styles.feats}>
@@ -66,9 +66,9 @@ export default function Login({ go, onSuccess }) {
         <button className={styles.back} onClick={() => go('landing')}>← Voltar</button>
 
         <form onSubmit={submit} noValidate className={styles.form} aria-busy={loading}>
-          <h2 style={{ fontFamily: 'Inter, sans-serif', fontSize: 24, fontWeight: 700, letterSpacing: '-0.3px', margin: '0 0 4px' }}>
+          <h1 className={styles.title}>
             Bem-vindo de volta
-          </h2>
+          </h1>
           <p className={styles.sub}>Entre com sua conta para acessar o painel.</p>
 
           {errors.general && <Notice title="Não foi possível entrar" focus>{errors.general}</Notice>}
@@ -81,9 +81,11 @@ export default function Login({ go, onSuccess }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={errors.email ? styles.invalid : ''}
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? 'login-email-error' : undefined}
               disabled={loading}
             />
-            {errors.email && <em className={styles.err}>{errors.email}</em>}
+            {errors.email && <em id="login-email-error" className={styles.err}><AlertCircle size={15} aria-hidden="true" />{errors.email}</em>}
           </label>
 
           <label className={styles.field}>
@@ -97,13 +99,15 @@ export default function Login({ go, onSuccess }) {
               value={pass}
               onChange={(e) => setPass(e.target.value)}
               className={errors.pass ? styles.invalid : ''}
+              aria-invalid={errors.pass ? true : undefined}
+              aria-describedby={errors.pass ? 'login-pass-error' : undefined}
               disabled={loading}
             />
             <button type="button" className={styles.passwordToggle} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} title={showPassword ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={showPassword} disabled={loading} onClick={() => setShowPassword(value => !value)}>
               {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
             </button>
             </div>
-            {errors.pass && <em className={styles.err}>{errors.pass}</em>}
+            {errors.pass && <em id="login-pass-error" className={styles.err}><AlertCircle size={15} aria-hidden="true" />{errors.pass}</em>}
           </label>
 
           <div className={styles.rememberRow}>
@@ -115,6 +119,6 @@ export default function Login({ go, onSuccess }) {
           </button>
         </form>
       </div>
-    </div>
+    </main>
   )
 }

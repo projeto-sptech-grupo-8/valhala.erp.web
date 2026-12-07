@@ -322,11 +322,11 @@ export function Sidebar({ page, navigate, exit, user, role, can, collapsed, onTo
               className={[s.accountBtn, activeDomain === account.id && s.domainOn, flyout?.id === account.id && s.domainOpen].filter(Boolean).join(' ')}
               aria-expanded={flyout?.id === account.id}
               aria-controls={`flyout-${account.id}`}
-              aria-label={`${user?.name || 'Usuário'} — aparência`}
+              aria-label={`${user?.name || 'Usuário'} — menu da conta e aparência`}
               onClick={e => openFlyout(account, e.currentTarget)}
             >
               <i aria-hidden="true">{initials(user?.name)}</i>
-              <span className={s.navLabel}><b>{user?.name || 'Usuário'}</b><small>{role}</small></span>
+              <span className={s.navLabel}><b>{user?.name || 'Usuário'}</b><small>{role}</small><small>Aparência</small></span>
             </button>
           ) : (
             <>
@@ -337,6 +337,7 @@ export function Sidebar({ page, navigate, exit, user, role, can, collapsed, onTo
           <ZoomHelp />
           <button onClick={exit} aria-label="Sair" className={s.logoutBtn}>
             <LogOut size={14} strokeWidth={1.8} aria-hidden="true" />
+            <span className={s.logoutLabel}>Sair</span>
           </button>
         </footer>
       </aside>

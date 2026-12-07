@@ -10,8 +10,23 @@
 .toggle svg { flex-shrink: 0; }
 .notice { display: flex; align-items: start; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; color: var(--dim); font-size: 12px; line-height: 1.7; margin: 18px 0; }
 .notice svg { flex-shrink: 0; margin-top: 2px; color: var(--gold2); }
-.chip { display: inline-block; padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--active-bg); color: var(--gold2); }
-.chip[data-tone="danger"] { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); border: 1px solid color-mix(in srgb, var(--red) 30%, transparent); }
+.chip {
+  --chip-color: var(--dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--chip-color) 30%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--chip-color) 12%, transparent);
+  color: var(--chip-color);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: normal;
+}
+.chip > svg { flex: none; }
+.chip[data-tone="warning"] { --chip-color: var(--gold2); }
+.chip[data-tone="danger"] { --chip-color: var(--red); }
 tbody tr.zeroRow > td { background: var(--bad-bg); }
 tbody tr.zeroRow:hover > td { background: color-mix(in srgb, var(--red) 10%, var(--bad-bg)); }
 .zeroRow > td:first-child { box-shadow: inset 3px 0 var(--red); }
@@ -25,7 +40,7 @@ tbody tr.zeroRow:hover > td { background: color-mix(in srgb, var(--red) 10%, var
 .rangeField { display: grid; gap: 8px; min-width: 0; }
 .rangeLabel { display: flex; align-items: center; gap: 6px; }
 .metricHelp { position: relative; display: inline-flex; }
-.metricHelp > button { border: 0; background: transparent; color: var(--dim); padding: 0; display: inline-flex; }
+.metricHelp > button { border: 0; background: transparent; color: var(--dim); padding: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; }
 .metricHelp > span { display: none; position: absolute; z-index: 10; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: min(280px, 65vw); padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: 0 8px 24px #0004; color: var(--text); font-size: 12px; line-height: 1.6; }
 .metricHelp:hover > span, .metricHelp:focus-within > span { display: block; }
 .filters label, .search { display: grid; gap: 8px; color:var(--filter-label); font-size: 12px; }

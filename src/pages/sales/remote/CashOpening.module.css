@@ -16,8 +16,10 @@
 
 .fields input[readonly] { color:var(--dim); background:var(--panel); cursor:default; }
 .fields textarea { resize:none; min-height:100px; line-height:1.65; }
-.fields small { font-size:11px; color:var(--dim); line-height:1.65; }
-.fields [aria-invalid=true] { border-color:var(--palette-danger, #d75a64); }
+.fields small { font-size:12px; color:var(--dim); line-height:1.65; }
+.fields .fieldError { display:flex; align-items:flex-start; gap:6px; color:var(--red); font-weight:600; }
+.fieldError > svg { flex:none; margin-top:2px; }
+.fields [aria-invalid=true] { border-color:var(--red); box-shadow:0 0 0 1px var(--red); }
 .required { color:var(--palette-danger, #e66570); }
 .summary { padding:22px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
 .summaryIcon { display:inline-flex; color:var(--gold2); padding:10px; border-radius:10px; background:var(--active-bg); }

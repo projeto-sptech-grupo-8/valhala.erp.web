@@ -50,7 +50,7 @@ export function ProductRowActions({ product, can, onDetail, onChangeStatus, navi
     }
   }
   return <>
-    <button ref={trigger} type="button" className={s.more} aria-label={`Ações de ${product.name}`} aria-haspopup="menu" aria-expanded={!!position} onClick={open}><MoreHorizontal size={19} aria-hidden="true" /></button>
+    <button ref={trigger} type="button" className={s.more} aria-label={`Ações de ${product.name}`} aria-haspopup="menu" aria-expanded={!!position} onClick={open}><MoreHorizontal size={16} aria-hidden="true" />Ações</button>
     {position && createPortal(<div ref={menu} role="menu" aria-label={`Opções de ${product.name}`} className={s.menu} style={position} onKeyDown={keys}>
       <button role="menuitem" onClick={() => action(onDetail)}><Eye size={15} aria-hidden="true" />{product.tipo === 'drink' ? 'Consultar receita' : 'Ver detalhes'}</button>
       {canManage && <button role="menuitem" onClick={() => action(() => navigate('editar', { id: product.id }))}><Pencil size={15} aria-hidden="true" />{product.tipo === 'drink' ? 'Editar receita' : 'Editar produto'}</button>}

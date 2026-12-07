@@ -27,8 +27,6 @@
 .receipt { border-inline-start:3px solid var(--gold); }
 
 
-.listTitle { display:inline-flex; gap:7px; align-items:center; }
-.listTitle svg { color:var(--gold2); }
 
 .invoice { display:grid; gap:16px; min-width:0; overflow-wrap:anywhere; font-size:13px; }
 .invoice h2,.invoice h3,.invoice p,.invoice dl,.invoice dd,.invoice ul { margin:0; }
