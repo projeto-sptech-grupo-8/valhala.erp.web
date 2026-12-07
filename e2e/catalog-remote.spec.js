@@ -6,6 +6,16 @@ const drinkId = '33333333-3333-4333-8333-333333333333'
 const category = { id: 1, nome: 'Insumos', ativo: true, descricao: 'Ingredientes' }
 const envelope = (itens, pagina = 0, tamanho = 20, totalItens = itens.length) => ({ itens, pagina, tamanho, totalItens, totalPaginas: Math.ceil(totalItens / tamanho), primeira: pagina === 0, ultima: (pagina + 1) * tamanho >= totalItens })
 
+async function expectFilterHeadingColor(page, name) {
+  const button = page.getByRole('button', { name, exact: true })
+  const icon = button.locator('svg').first()
+  await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(icon).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await button.hover()
+  await expect(button).toHaveCSS('color', 'rgb(232, 198, 96)')
+  await expect(icon).toHaveCSS('color', 'rgb(232, 198, 96)')
+}
+
 async function setup(page, { recipeFailure = false, readOnly = false } = {}) {
   const calls = []
   let failedRecipe = false
@@ -203,6 +213,7 @@ test('movimentação envia unidade-base e tipo exato sem inferir perda pelo moti
 test('categorias navegam pelo ID e consulta preserva paginação', async ({ page }) => {
   const calls = await setup(page)
   await page.goto('/#/categorias')
+  await expectFilterHeadingColor(page, 'Filtros de categorias')
   const pageSize = page.getByRole('combobox', { name: 'Itens por página', exact: true })
   const filter = page.getByRole('region', { name: /^Filtros de categorias/ })
   const status = filter.getByRole('group', { name: 'Status', exact: true })
@@ -1407,6 +1418,7 @@ test('relatório de falta de estoque filtra situações com contadores do perío
     json: { referencia: { de: '2026-11-01', ate: '2026-11-30' }, totais: { faturamento: 1000 }, itens: items },
   }))
   await page.goto('/#/relatorios?aba=ruptura&dias=30')
+  await expectFilterHeadingColor(page, 'Filtros da tabela')
 
   const situations = page.getByRole('group', { name: 'Situação', exact: true })
   await expect(situations.getByRole('button')).toHaveText([/Todas as situações\s*3/, /Sem registro\s*1/, /Pontual\s*1/, /Recorrente\s*1/])
@@ -2806,6 +2818,7 @@ test('taxas e repasse usa filtros remotos e edição preserva regra própria sem
   requests.push(Object.fromEntries(url.searchParams));return ok(envelope(rows,Number(url.searchParams.get('pagina')||0),Number(url.searchParams.get('tamanho')||10),21))
  })
  await page.goto('/#/ajustescaixa?aba=taxas')
+ await expectFilterHeadingColor(page, 'Filtros de taxas')
  const table=page.getByRole('table')
  await expect(table.getByText('Crédito',{exact:true})).toBeVisible()
  await expect(table.getByText('Cliente paga',{exact:true})).toBeVisible()
@@ -3821,6 +3834,7 @@ test('financeiro cancela conta pelo contrato da API e exibe o status correto', a
   })
 
   await page.goto('/#/financeiro')
+  await expectFilterHeadingColor(page, 'Filtros de contas')
   const actions = page.getByRole('button', { name: 'Ações da conta Compra de mercadoria', exact: true })
   await actions.scrollIntoViewIfNeeded()
   await actions.click()

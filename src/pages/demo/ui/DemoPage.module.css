@@ -97,6 +97,7 @@
 .screenHeading h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 5px; font-size: clamp(20px, 3vw, 26px); line-height: 1.2; }
 .screenHeading p, .card > p { margin: 0; color: var(--secondary-text); font-size: 12px; line-height: 1.5; }
 .screenHeading svg, .card h3 svg { flex: none; color: var(--gold2); }
+.card h3 > :global(.lucide-sliders-horizontal) { color: inherit; }
 .sectionTitle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; font-size: 16px; }
 
 .screenContent .metrics, .balanceGrid, .cardGrid, .filterGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }

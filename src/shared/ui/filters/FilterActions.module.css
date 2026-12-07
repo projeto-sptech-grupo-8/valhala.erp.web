@@ -1,5 +1,7 @@
 .header.header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; }
 .header > :first-child { min-width: 0; }
+.header button[aria-expanded][aria-controls] { color: var(--text); }
+.header button[aria-expanded][aria-controls]:hover { color: var(--gold2); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .actions > button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; white-space: nowrap; }
 @media (701px <= width < 1100px) {

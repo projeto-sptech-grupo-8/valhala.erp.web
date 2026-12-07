@@ -524,7 +524,6 @@
 
 .accountList { display: grid; gap: 8px; min-width: 0; }
 .accountList > .accountFilterPanel { margin: 0; }
-.accountFilterPanel h2 > button > svg:first-child { color: inherit; }
 
 .accountFilters,
 .accountFields,
