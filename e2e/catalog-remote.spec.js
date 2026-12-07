@@ -27,6 +27,10 @@ async function setup(page, { recipeFailure = false, readOnly = false } = {}) {
     }
     if (path === '/produtos/' + strawberry.id && request.method() === 'PATCH') return respond({ ...strawberry, ...request.postDataJSON() })
     if (path === '/produtos' || path === '/produtos/venda') {
+      if (path === '/produtos' && url.searchParams.get('tamanho') === '1') {
+        const active = url.searchParams.get('ativo') === 'true'
+        return respond(envelope([active ? strawberry : { ...vodka, ativo: false }], 0, 1, active ? 37 : 8))
+      }
       const pageNumber = Number(url.searchParams.get('pagina') || 0)
       const items = url.searchParams.get('busca')?.toLowerCase().includes('mor') ? [strawberry] : pageNumber ? [{ ...strawberry, nome: 'Produto da segunda página' }] : [strawberry, vodka]
       return respond(envelope(items, pageNumber, Number(url.searchParams.get('tamanho') || 20), 45))
@@ -70,7 +74,11 @@ test('catálogo consulta uma página, filtra e ordena no servidor sem baixar rec
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Ações de Morango', exact: true })).toBeFocused()
   await page.screenshot({ path: 'test-results/catalog-design-desktop.png', fullPage: true })
-  expect(calls.filter(c => c.path === '/produtos')).toHaveLength(1)
+  const status = page.getByRole('group', { name: 'Status', exact: true })
+  await expect(status.getByRole('button', { name: /Ativos\s*37/ })).toBeVisible()
+  await expect(status.getByRole('button', { name: /Inativos\s*8/ })).toBeVisible()
+  await expect(status.getByRole('button', { name: /Todos\s*45/ })).toHaveAttribute('aria-pressed', 'true')
+  expect(calls.filter(c => c.path === '/produtos' && c.query.tamanho !== '1')).toHaveLength(1)
   expect(calls.some(c => c.path.includes('/receita') || c.path === '/movimentacoes-estoque')).toBe(false)
   expect(await page.evaluate(() => localStorage.getItem('valhalla:store:v2'))).toBe('{"legacyMarker":"preservar"}')
   await page.getByRole('button', { name: 'Próxima página' }).click()
@@ -196,14 +204,21 @@ test('categorias navegam pelo ID e consulta preserva paginação', async ({ page
   const calls = await setup(page)
   await page.goto('/#/categorias')
   const pageSize = page.getByRole('combobox', { name: 'Itens por página', exact: true })
-  const filter = page.getByRole('region', { name: 'Filtros de categorias', exact: true })
+  const filter = page.getByRole('region', { name: /^Filtros de categorias/ })
+  const status = filter.getByRole('group', { name: 'Status', exact: true })
+  await expect(status.getByRole('button')).toHaveText(['Ativas', 'Inativas', 'Todas'])
+  await expect(status.getByRole('button', { name: 'Todas', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await status.getByRole('button', { name: 'Inativas', exact: true }).click()
+  await expect(status.getByRole('button', { name: 'Inativas', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => calls.filter(c => c.path === '/categorias').at(-1)?.query.ativo).toBe('false')
+  await status.getByRole('button', { name: 'Todas', exact: true }).click()
   await expect(pageSize).toBeVisible()
   await expect(filter.getByRole('combobox', { name: 'Itens por página' })).toHaveCount(0)
   await pageSize.selectOption('50')
   await expect.poll(() => calls.filter(c => c.path === '/categorias').at(-1)?.query.tamanho).toBe('50')
   await page.getByRole('button', { name: 'Ver produtos', exact: true }).click()
   await expect(page).toHaveURL(/categoriaId=1/)
-  await expect.poll(() => calls.filter(c => c.path === '/produtos').at(-1)?.query.categoriaId).toBe('1')
+  await expect.poll(() => calls.filter(c => c.path === '/produtos' && c.query.tamanho !== '1').at(-1)?.query.categoriaId).toBe('1')
 })
 
 test('categorias tratam exclusão vinculada e permitem inativar e reativar sem alterar produtos', async ({ page }) => {
@@ -492,6 +507,16 @@ test('reposição aplica filtros no servidor e mostra falta na unidade correta',
   const table = page.getByRole('table')
   await expect(table.getByRole('columnheader', { name: 'Falta para o mínimo', exact: true })).toBeVisible()
   await expect(table.getByRole('row').filter({ hasText: 'Vodka' })).toContainText('700 ml')
+  const category = page.getByRole('combobox', { name: 'Buscar categoria' })
+  const range = page.getByLabel('Mínimo disponível', { exact: true })
+  const sort = page.getByLabel('Ordenar por', { exact: true })
+  const positions = await Promise.all([category, range, sort].map(field => field.evaluate(control => ({
+    label: control.labels[0].getBoundingClientRect().top,
+    control: control.getBoundingClientRect().top,
+  }))))
+  expect(positions).toEqual([positions[0], positions[0], positions[0]])
+  const placeholderSize = await category.evaluate(input => getComputedStyle(input, '::placeholder').fontSize)
+  await expect(range).toHaveCSS('font-size', placeholderSize)
   await expect(page.getByText('1–3 de 3', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Zerados', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Zerados', exact: true }).click()
@@ -508,8 +533,9 @@ test('reposição aplica filtros no servidor e mostra falta na unidade correta',
   await expect(table.locator('tbody tr').first()).toContainText('Água')
   await page.getByLabel('Ordenar por', { exact: true }).selectOption('percentage')
   await expect(table.locator('tbody tr').first()).toContainText('Zerado')
-  await page.getByRole('button', { name: 'Como é calculado o mínimo disponível', exact: true }).hover()
-  await expect(page.getByRole('tooltip')).toContainText('Saldo atual ÷ estoque mínimo × 100')
+  const filterHeader = page.getByRole('region', { name: 'Filtros de reposição' }).locator('[data-filter-header]')
+  await filterHeader.getByRole('button', { name: 'Como é calculado o mínimo disponível', exact: true }).hover()
+  await expect(page.getByRole('tooltip')).toContainText('Se o mínimo é 20 unidades e restam 5, o produto está com 25% do mínimo')
   expect(summaryCalls).toBe(1)
   await page.getByRole('button', { name: 'Limpar filtros', exact: true }).click()
   await expect(page.getByLabel('Ordenar por', { exact: true })).toHaveValue('priority')
@@ -576,7 +602,7 @@ test('buscas e ações permanecem visíveis ao recolher filtros de produtos', as
   await expect(page.getByRole('searchbox', { name: 'Buscar nome', exact: true })).toBeVisible()
   await page.getByRole('combobox', { name: 'Buscar categoria', exact: true }).fill('Insumos')
   await page.getByRole('option', { name: 'Insumos', exact: true }).click()
-  await expect.poll(() => calls.filter(c => c.path === '/produtos').at(-1)?.query.categoriaId).toBe('1')
+  await expect.poll(() => calls.filter(c => c.path === '/produtos' && c.query.tamanho !== '1').at(-1)?.query.categoriaId).toBe('1')
   await expect(page.getByRole('button', { name: 'Importar produtos', exact: true })).toHaveCount(0)
   const header = page.locator('[data-filter-header]').filter({ has: toggle })
   await expect(header.getByRole('button', { name: 'Exportar', exact: true })).toBeVisible()
@@ -1369,6 +1395,36 @@ test('subabas de relatórios ficam em uma linha e exibem a aba ativa no celular'
   await expect(page).toHaveURL(/aba=abc&dias=90/)
 })
 
+test('relatório de falta de estoque filtra situações com contadores do período', async ({ page }) => {
+  await setup(page)
+  const items = [
+    { produtoId: 'normal', nome: 'Produto sem falta', dias: 0, percentualDias: 0 },
+    { produtoId: 'pontual', nome: 'Produto pontual', dias: 1, percentualDias: 3.33 },
+    { produtoId: 'recorrente', nome: 'Produto recorrente', dias: 15, percentualDias: 50 },
+  ].map(item => ({ categoria: 'Bebidas', ocorrencias: item.dias, vendaPerdida: item.dias * 10, unidadesPerdidas: item.dias, ...item }))
+  await page.route('http://localhost:8080/relatorios/ruptura?*', route => route.fulfill({
+    headers: feedbackHeaders,
+    json: { referencia: { de: '2026-11-01', ate: '2026-11-30' }, totais: { faturamento: 1000 }, itens: items },
+  }))
+  await page.goto('/#/relatorios?aba=ruptura&dias=30')
+
+  const situations = page.getByRole('group', { name: 'Situação', exact: true })
+  await expect(situations.getByRole('button')).toHaveText([/Todas as situações\s*3/, /Sem registro\s*1/, /Pontual\s*1/, /Recorrente\s*1/])
+  const table = page.getByRole('table', { name: 'Falta de estoque por produto' })
+  await expect(table.getByRole('row')).toHaveCount(4)
+  const recurring = situations.getByRole('button', { name: /Recorrente/ })
+  await recurring.click()
+  await expect(recurring).toHaveAttribute('aria-pressed', 'true')
+  await expect(table.getByRole('row')).toHaveCount(2)
+  await expect(table).toContainText('Produto recorrente')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await situations.evaluate(group => group.scrollWidth <= group.clientWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Limpar filtros', exact: true }).click()
+  await expect(situations.getByRole('button', { name: /Todas as situações/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(table.getByRole('row')).toHaveCount(4)
+})
+
 test('ajuda financeira acompanha a seção aberta', async ({ page }) => {
   await setup(page)
   const help = page.getByRole('button', { name: 'Sobre os indicadores financeiros', exact: true })
@@ -1757,7 +1813,7 @@ test('vendas usa sessão e pedidos remotos sem baixa manual de estoque', async (
  let dialog
  await page.getByRole('button',{name:'Pedido 1, livre',exact:true}).click()
  await page.getByRole('button',{name:'Iniciar pedido',exact:true}).click()
- await page.getByRole('searchbox',{name:'Buscar produto ou SKU',exact:true}).fill('Morango')
+ await page.getByRole('searchbox',{name:'Buscar nome',exact:true}).fill('Morango')
  await page.getByRole('button',{name:'Adicionar Morango',exact:true}).click()
  await page.getByRole('button',{name:'Receber pagamento',exact:true}).click()
  dialog=page.getByRole('dialog')
@@ -1964,7 +2020,7 @@ test('caixa aberto volta ao catálogo visual e atualiza quantidades pelo servido
  await expect(page.getByRole('button',{name:'Diminuir Morango',exact:true})).toBeEnabled()
  await page.getByRole('button',{name:'Diminuir Morango',exact:true}).click()
  await expect.poll(()=>writes.at(-1)?.itens[0].quantidade).toBe(1)
- await page.getByRole('searchbox',{name:'Buscar produto ou SKU',exact:true}).fill('Morango')
+ await page.getByRole('searchbox',{name:'Buscar nome',exact:true}).fill('Morango')
  await expect.poll(()=>calls.some(c=>c.path==='/produtos'&&c.query.busca==='Morango'&&c.query.tamanho==='9')).toBe(true)
  await page.locator('article').filter({has:page.getByRole('heading',{name:'Selecione os itens',exact:true})}).getByRole('button',{name:'Próxima',exact:true}).click()
  await expect.poll(()=>calls.some(c=>c.path==='/produtos'&&c.query.busca==='Morango'&&c.query.tamanho==='9'&&c.query.pagina==='1')).toBe(true)

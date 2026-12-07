@@ -63,9 +63,15 @@ export function Reposicao({ navigate }) {
     <QueryFeedback query={query} />
     <section className={s.filterPanel} aria-labelledby="restock-filters">
       <FilterHeader className={s.heading}>
-        <h2 id="restock-filters"><button className={s.toggle} type="button" aria-expanded={filtersOpen} aria-controls="restock-filter-fields" onClick={() => setFiltersOpen(open => !open)}>
-          <SlidersHorizontal size={16} aria-hidden="true" />Filtros de reposição<ChevronDown size={18} aria-hidden="true" className={filtersOpen ? s.expanded : undefined} />
-        </button></h2>
+        <div className={s.headingTitle}>
+          <h2 id="restock-filters"><button className={s.toggle} type="button" aria-expanded={filtersOpen} aria-controls="restock-filter-fields" onClick={() => setFiltersOpen(open => !open)}>
+            <SlidersHorizontal size={16} aria-hidden="true" />Filtros de reposição<ChevronDown size={18} aria-hidden="true" className={filtersOpen ? s.expanded : undefined} />
+          </button></h2>
+          <span className={s.metricHelp}>
+            <button type="button" aria-label="Como é calculado o mínimo disponível" aria-describedby="restock-minimum-help"><CircleHelp size={15} aria-hidden="true" /></button>
+            <span id="restock-minimum-help" role="tooltip">O filtro compara o saldo atual de cada produto com o mínimo cadastrado. Se o mínimo é 20 unidades e restam 5, o produto está com 25% do mínimo e aparece em <strong>Até 25%</strong>, junto com os produtos zerados. Selecione <strong>Todas as faixas</strong> para ver os alertas sem restringir pelo percentual.</span>
+          </span>
+        </div>
         <FilterActions compact onClear={clear} onRefresh={() => { query.reload(); list.reload() }} refreshing={query.loading || list.loading} refreshLabel="Atualizar alertas">
           <button type="button" onClick={() => navigate('produtos')}>Ver catálogo completo</button>
         </FilterActions>
@@ -73,16 +79,14 @@ export function Reposicao({ navigate }) {
       <div id="restock-filter-fields" hidden={!filtersOpen}>
         <div className={s.filters}>
           <RecordAutocomplete kind="categorias" active={false} label="Buscar categoria" value={params.categoriaId} onChange={categoriaId => update({ categoriaId })} />
-          <div className={s.rangeField}>
-            <div className={s.rangeLabel}>
-              <label htmlFor="restock-minimum-range">Mínimo disponível</label>
-              <span className={s.metricHelp}><button type="button" aria-label="Como é calculado o mínimo disponível" aria-describedby="restock-minimum-help"><CircleHelp size={15} aria-hidden="true" /></button>
-                <span id="restock-minimum-help" role="tooltip">Saldo atual ÷ estoque mínimo × 100. Até 25% inclui produtos zerados. A segunda faixa começa acima de 25%.</span>
-              </span>
-            </div>
+          <div className={s.filterField}>
+            <label htmlFor="restock-minimum-range">Mínimo disponível</label>
             <select id="restock-minimum-range" value={params.faixa || ''} onChange={e => update({ faixa: e.target.value })}><option value="">Todas as faixas</option><option value="25">Até 25% do mínimo</option><option value="50">Acima de 25% até 50%</option><option value="above50">Acima de 50% do mínimo</option></select>
           </div>
-          <label htmlFor="restock-sort">Ordenar por<select id="restock-sort" aria-label="Ordenar por" value={ordem} onChange={e => update({ ordem: e.target.value })}><option value="priority">Prioridade</option><option value="name">Nome do produto · A–Z</option><option value="percentage">Menor percentual do mínimo</option></select></label>
+          <div className={s.filterField}>
+            <label htmlFor="restock-sort">Ordenar por</label>
+            <select id="restock-sort" value={ordem} onChange={e => update({ ordem: e.target.value })}><option value="priority">Prioridade</option><option value="name">Nome do produto · A–Z</option><option value="percentage">Menor percentual do mínimo</option></select>
+          </div>
         </div>
       </div>
       <div className={s.searchRow}>
