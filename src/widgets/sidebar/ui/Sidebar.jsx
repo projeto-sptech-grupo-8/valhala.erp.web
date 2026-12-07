@@ -326,7 +326,7 @@ export function Sidebar({ page, navigate, exit, user, role, can, collapsed, onTo
               onClick={e => openFlyout(account, e.currentTarget)}
             >
               <i aria-hidden="true">{initials(user?.name)}</i>
-              <span className={s.navLabel}><b>{user?.name || 'Usuário'}</b><small>{role}</small><small>Aparência</small></span>
+              <span className={s.navLabel}><b>{user?.name || 'Usuário'}</b><small>{role}</small></span>
             </button>
           ) : (
             <>

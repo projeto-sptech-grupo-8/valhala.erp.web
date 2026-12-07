@@ -35,7 +35,7 @@ export function PageHeader({ page, navigate, extra, onBack, help, onActionsMount
       <p>{page === 'novo' && extra === 'Novo produto padrão' ? 'Cadastre a identificação, os preços e o estoque de um produto vendido por unidade ou de forma fracionada.' : page === 'novo' && extra === 'Novo drink' ? 'Defina o preço e os ingredientes da receita para controlar o consumo de cada drink.' : meta.desc}</p>
       {page === 'dashboard' && <div ref={onActionsMount} id="dashboard-header-actions" className={ui.dashboardActions} />}
       {page === 'relatorios' && <div ref={onActionsMount} className={ui.inlineActions} />}
-      {action && <div className={ui.inlineActions}>{action}</div>}
+      {action && <div ref={onActionsMount} className={ui.inlineActions + ' ' + ui.headerButtons}>{action}</div>}
     </header>
   )
 }
